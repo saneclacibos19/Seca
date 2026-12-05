@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_accept_intro">Seca Link: приглашение принято, наши сообщения шифруются.</string>
+    <string name="link_encryption_failed">Не удалось зашифровать</string>
+    <string name="link_incomplete_invitation">Неполное приглашение</string>
+    <string name="link_invalid_keys">Неверные ключи: %1$s</string>
+    <string name="link_invite_intro">Seca Link: приглашаю вас в зашифрованную переписку в Seca Messages.</string>
+    <string name="link_keys_not_found">Ключи не найдены на ретрансляторах</string>
+    <string name="link_no_key_received">От этого контакта не пришёл ключ</string>
+    <string name="link_no_network">Нет доступа к сети</string>
+    <string name="link_no_relay_accepted">Ни один ретранслятор не принял сообщение</string>
+    <string name="link_not_kept">Принял ключи, но не сохранил их</string>
+    <string name="link_unknown_contact">Неизвестный контакт</string>
+    <string name="link_untrusted_key">Ключ не подтверждён: %1$s</string>
+</resources>

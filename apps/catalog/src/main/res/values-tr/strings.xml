@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_palette">Palet</string>
+    <string name="catalog_avatars">Avatarlar</string>
+    <string name="catalog_contact_row">Kişi satırı</string>
+    <string name="catalog_empty_state">Boş durum</string>
+    <string name="catalog_empty_title">Kişi yok</string>
+    <string name="catalog_empty_description">Eklediğiniz kişiler burada görünür.</string>
+</resources>

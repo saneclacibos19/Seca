@@ -148,6 +148,10 @@
     <string name="hide">Hide</string>
     <string name="history">History</string>
     <string name="hold">Hold</string>
+    <string name="incoming_display">Incoming calls display</string>
+    <string name="incoming_display_full_screen">Full screen</string>
+    <string name="incoming_display_heads_up">Heads-up notification</string>
+    <string name="incoming_display_hint">While the phone is unlocked: a notification at the top of the screen, or the call screen itself. On a locked screen a call takes the whole screen either way, which is the only way it can be answered without unlocking first.</string>
     <string name="keypad">Keypad</string>
     <string name="later">Later</string>
     <string name="merge">Merge</string>

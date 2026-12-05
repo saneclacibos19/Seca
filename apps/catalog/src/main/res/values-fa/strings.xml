@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_palette">پالت</string>
+    <string name="catalog_avatars">آواتارها</string>
+    <string name="catalog_contact_row">ردیف مخاطب</string>
+    <string name="catalog_empty_state">حالت خالی</string>
+    <string name="catalog_empty_title">مخاطبی نیست</string>
+    <string name="catalog_empty_description">مخاطبانی که اضافه می‌کنید اینجا نمایش داده می‌شوند.</string>
+</resources>

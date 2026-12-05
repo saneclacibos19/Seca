@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_palette">调色板</string>
+    <string name="catalog_avatars">头像</string>
+    <string name="catalog_contact_row">联系人行</string>
+    <string name="catalog_empty_state">空状态</string>
+    <string name="catalog_empty_title">没有联系人</string>
+    <string name="catalog_empty_description">添加的联系人会显示在这里。</string>
+</resources>

@@ -81,15 +81,30 @@ internal object CallNotifications {
         }
     }
 
-    private fun incoming(context: Context, manager: NotificationManager, view: CallView): Notification {
+    /**
+     * Which of the two notifications a ringing call gets.
+     *
+     * The owner may have asked to be told about a call where they are rather than taken out of
+     * what they were doing, and Android may refuse to give the app the screen at all. Either
+     * one leaves the call as a notification: no full-screen intent — which is the whole of what
+     * makes a call take the screen — and no call style either, since Android refuses one
+     * without it. That notification carries the same two buttons, and a tap on it opens the
+     * same call screen; answering from it opens that screen too, because a call's sound, mute
+     * and keypad have nowhere else to be.
+     */
+    private fun incoming(context: Context, manager: NotificationManager, view: CallView): Notification =
+        incoming(context, view, fillsScreen = !IncomingCallSettings(context).headsUpNow() && manager.fullScreenAllowed())
+
+    /** The same, with the two reasons to leave the screen alone already decided. */
+    internal fun incoming(context: Context, view: CallView, fillsScreen: Boolean): Notification {
         val title = view.title(context, CallSession.numbers)
         val screen = screenIntent(context, answer = false)
         val builder = base(context, if (screenVisible || screenSeen) INCOMING_QUIET else INCOMING)
             .setContentTitle(title)
-            .setContentText(view.subtitle(CallSession.numbers, context.resources) ?: context.getString(R.string.call_status_incoming))
             .setContentIntent(screen)
-        if (manager.fullScreenAllowed()) {
+        if (fillsScreen) {
             builder
+                .setContentText(view.subtitle(CallSession.numbers, context.resources) ?: context.getString(R.string.call_status_incoming))
                 .setFullScreenIntent(screen, true)
                 .setStyle(
                     Notification.CallStyle.forIncomingCall(
@@ -99,8 +114,11 @@ internal object CallNotifications {
                     ),
                 )
         } else {
-            // Android refuses a call-style notification without a full-screen intent: plain buttons then.
+            // Also the way out where Android refuses the full screen. The number goes under the
+            // name here: a notification is read on its own, without the profile line the call
+            // screen puts around it.
             builder
+                .setContentText(view.notificationLine(context, CallSession.numbers, title))
                 .setLargeIcon(iconOf(context, view, title))
                 .addAction(Notification.Action.Builder(null, context.getString(R.string.decline), declineIntent(context)).build())
                 .addAction(Notification.Action.Builder(null, context.getString(R.string.answer), screenIntent(context, answer = true)).build())

@@ -77,7 +77,7 @@ fun CatalogScreen() {
                         .padding(vertical = 24.dp),
                 ) {
                     Text(
-                        text = "Palette",
+                        text = stringResource(R.string.catalog_palette),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(start = 20.dp, bottom = 12.dp),
@@ -94,7 +94,7 @@ fun CatalogScreen() {
                     }
 
                     Text(
-                        text = "Avatars",
+                        text = stringResource(R.string.catalog_avatars),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(start = 20.dp, top = 32.dp, bottom = 12.dp),
@@ -111,7 +111,7 @@ fun CatalogScreen() {
                     }
 
                     Text(
-                        text = "Contact row",
+                        text = stringResource(R.string.catalog_contact_row),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(start = 20.dp, top = 32.dp, bottom = 12.dp),
@@ -123,7 +123,7 @@ fun CatalogScreen() {
                     )
 
                     Text(
-                        text = "Empty state",
+                        text = stringResource(R.string.catalog_empty_state),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(start = 20.dp, top = 32.dp, bottom = 12.dp),
@@ -145,8 +145,8 @@ fun CatalogScreen() {
                             .height(200.dp),
                     ) {
                         SecaEmptyState(
-                            title = "No contacts",
-                            description = "The contacts you add will appear here.",
+                            title = stringResource(R.string.catalog_empty_title),
+                            description = stringResource(R.string.catalog_empty_description),
                         )
                     }
                 }

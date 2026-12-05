@@ -148,6 +148,10 @@
     <string name="hide">Ausblenden</string>
     <string name="history">Verlauf</string>
     <string name="hold">Halten</string>
+    <string name="incoming_display">Anzeige eingehender Anrufe</string>
+    <string name="incoming_display_full_screen">Vollbild</string>
+    <string name="incoming_display_heads_up">Banner-Benachrichtigung</string>
+    <string name="incoming_display_hint">Solange das Telefon entsperrt ist: eine Benachrichtigung oben auf dem Bildschirm oder gleich der Anrufbildschirm. Bei gesperrtem Bildschirm füllt der Anruf in beiden Fällen den ganzen Bildschirm — anders lässt er sich nicht annehmen, ohne zu entsperren.</string>
     <string name="keypad">Tastatur</string>
     <string name="later">Später</string>
     <string name="merge">Zusammenführen</string>

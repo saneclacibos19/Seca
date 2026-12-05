@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_palette">Paleta</string>
+    <string name="catalog_avatars">Awatary</string>
+    <string name="catalog_contact_row">Wiersz kontaktu</string>
+    <string name="catalog_empty_state">Stan pusty</string>
+    <string name="catalog_empty_title">Brak kontaktów</string>
+    <string name="catalog_empty_description">Dodane kontakty pojawią się tutaj.</string>
+</resources>

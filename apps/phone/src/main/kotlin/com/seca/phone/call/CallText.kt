@@ -47,6 +47,26 @@ internal fun CallView.subtitle(numbers: PhoneNumbers, resources: Resources): Str
     else -> numbers.originOf(number, resources)
 }
 
+/**
+ * The line under the caller's name in a notification.
+ *
+ * The number comes first and the screen's own line after it, because a notification is read on
+ * its own: the profile line says which category is calling, which is not the same as saying
+ * who. A number the network withheld is not written out again here; the name above already
+ * says "hidden number".
+ */
+internal fun CallView.notificationLine(context: Context, numbers: PhoneNumbers, title: String): String {
+    val shown = number
+        .takeIf { it.isNotBlank() && presentation == TelecomManager.PRESENTATION_ALLOWED }
+        ?.let(numbers::display)
+    // Someone the phone cannot name is already named by their number in the title: the same
+    // number a second time is a line spent saying nothing.
+    return listOfNotNull(shown?.takeIf { it != title }, subtitle(numbers, context.resources))
+        .distinct()
+        .joinToString(" · ")
+        .ifEmpty { context.getString(R.string.call_status_incoming) }
+}
+
 /** "02:31", or "1:02:31" past an hour. */
 internal fun elapsed(seconds: Long): String {
     val hours = seconds / 3600

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_palette">Палитра</string>
+    <string name="catalog_avatars">Аватары</string>
+    <string name="catalog_contact_row">Строка контакта</string>
+    <string name="catalog_empty_state">Пустое состояние</string>
+    <string name="catalog_empty_title">Нет контактов</string>
+    <string name="catalog_empty_description">Добавленные контакты появятся здесь.</string>
+</resources>

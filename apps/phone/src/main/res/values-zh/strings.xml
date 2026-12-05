@@ -144,6 +144,10 @@
     <string name="hide">隐藏</string>
     <string name="history">记录</string>
     <string name="hold">保持</string>
+    <string name="incoming_display">来电显示方式</string>
+    <string name="incoming_display_full_screen">全屏</string>
+    <string name="incoming_display_heads_up">浮动通知</string>
+    <string name="incoming_display_hint">手机解锁时：在屏幕顶部显示通知，或直接打开通话界面。屏幕锁定时，两种方式下来电都会占满全屏——这是不先解锁也能接听的唯一办法。</string>
     <string name="keypad">拨号键盘</string>
     <string name="later">以后再说</string>
     <string name="merge">合并</string>

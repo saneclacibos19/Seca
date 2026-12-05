@@ -35,6 +35,7 @@ import com.seca.core.design.component.SecaDialog
 import com.seca.core.design.SecaIcons
 import com.seca.core.design.SecaPalette
 import com.seca.core.design.component.SecaCalendarSection
+import com.seca.core.design.component.SecaChoicePill
 import com.seca.core.model.SecaCalendar
 import com.seca.core.design.component.SecaGroupItem
 import com.seca.core.design.component.SecaHint
@@ -53,6 +54,8 @@ import com.seca.core.suite.LanguageSection
 import com.seca.core.suite.SuiteNamesSection
 import com.seca.core.suite.SuiteOrderSection
 import com.seca.phone.call.InCallSettings
+import com.seca.phone.call.IncomingCallDisplay
+import com.seca.phone.call.IncomingCallSettings
 import com.seca.phone.screening.BlockMode
 import com.seca.phone.screening.ScreeningSettings
 import com.seca.phone.screening.Telemarketing
@@ -235,14 +238,34 @@ internal fun SettingsScreen(
                     SecaHint(stringResource(R.string.default_hint))
                     SecaSectionLabel(stringResource(R.string.call_screen))
                     val inCall = remember { InCallSettings(context) }
+                    val incomingCalls = remember { IncomingCallSettings(context) }
                     var showLabels by remember { mutableStateOf(inCall.showLabels) }
                     var screenOffNearEar by remember { mutableStateOf(inCall.proximity) }
                     var swipeToAct by remember { mutableStateOf(inCall.swipeToAct) }
                     var editingReplies by remember { mutableStateOf(false) }
+                    var incomingDisplay by remember { mutableStateOf(incomingCalls.display) }
+                    var choosingDisplay by remember { mutableStateOf(false) }
                     if (editingReplies) {
                         QuickRepliesDialog(settings = inCall, onDismiss = { editingReplies = false })
                     }
-                    SecaGroupItem(index = 0, count = 4) {
+                    if (choosingDisplay) {
+                        IncomingCallDialog(
+                            current = incomingDisplay,
+                            onChoose = { chosen ->
+                                incomingDisplay = chosen
+                                incomingCalls.display = chosen
+                            },
+                            onDismiss = { choosingDisplay = false },
+                        )
+                    }
+                    SecaGroupItem(index = 0, count = 5, onClick = { choosingDisplay = true }) {
+                        SecaSettingRow(
+                            icon = SecaIcons.Bell,
+                            title = stringResource(R.string.incoming_display),
+                            subtitle = stringResource(incomingDisplay.label),
+                        )
+                    }
+                    SecaGroupItem(index = 1, count = 5) {
                         SecaSwitchRow(
                             icon = SecaIcons.Subject,
                             title = stringResource(R.string.button_labels),
@@ -254,7 +277,7 @@ internal fun SettingsScreen(
                             },
                         )
                     }
-                    SecaGroupItem(index = 1, count = 4) {
+                    SecaGroupItem(index = 2, count = 5) {
                         SecaSwitchRow(
                             icon = SecaIcons.VisibilityOff,
                             title = stringResource(R.string.screen_off_near_ear),
@@ -266,7 +289,7 @@ internal fun SettingsScreen(
                             },
                         )
                     }
-                    SecaGroupItem(index = 2, count = 4) {
+                    SecaGroupItem(index = 3, count = 5) {
                         SecaSwitchRow(
                             icon = SecaIcons.ArrowUp,
                             title = stringResource(R.string.swipe_to_act),
@@ -278,7 +301,7 @@ internal fun SettingsScreen(
                             },
                         )
                     }
-                    SecaGroupItem(index = 3, count = 4, onClick = { editingReplies = true }) {
+                    SecaGroupItem(index = 4, count = 5, onClick = { editingReplies = true }) {
                         SecaSettingRow(
                             icon = SecaIcons.Messages,
                             title = stringResource(R.string.decline_and_reply),
@@ -421,6 +444,53 @@ internal fun SettingsScreen(
                     },
         )
     }
+}
+
+/** What a mode is called, here and in the row that shows which one is on. */
+private val IncomingCallDisplay.label: Int
+    get() = when (this) {
+        IncomingCallDisplay.HeadsUp -> R.string.incoming_display_heads_up
+        IncomingCallDisplay.FullScreen -> R.string.incoming_display_full_screen
+    }
+
+/**
+ * The two ways a call can arrive, chosen one at a time.
+ *
+ * The choice is written when the dialog is confirmed rather than as each one is tapped: the
+ * two buttons then mean what they always mean, and backing out of the dialog leaves the phone
+ * answering as it did.
+ */
+@Composable
+private fun IncomingCallDialog(
+    current: IncomingCallDisplay,
+    onChoose: (IncomingCallDisplay) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var chosen by remember { mutableStateOf(current) }
+    SecaDialog(
+        onDismiss = onDismiss,
+        icon = SecaIcons.Bell,
+        title = stringResource(R.string.incoming_display),
+        message = stringResource(R.string.incoming_display_hint),
+        confirmLabel = stringResource(R.string.save),
+        dismissLabel = stringResource(R.string.cancel),
+        onConfirm = {
+            onChoose(chosen)
+            onDismiss()
+        },
+        content = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                IncomingCallDisplay.entries.forEach { mode ->
+                    SecaChoicePill(
+                        label = stringResource(mode.label),
+                        selected = mode == chosen,
+                        onClick = { chosen = mode },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        },
+    )
 }
 
 /**

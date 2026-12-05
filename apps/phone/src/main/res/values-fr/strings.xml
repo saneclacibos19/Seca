@@ -152,6 +152,10 @@
     <string name="hide">Masquer</string>
     <string name="history">Historique</string>
     <string name="hold">Attente</string>
+    <string name="incoming_display">Affichage des appels entrants</string>
+    <string name="incoming_display_full_screen">Plein écran</string>
+    <string name="incoming_display_heads_up">Notification en bannière</string>
+    <string name="incoming_display_hint">Tant que le téléphone est déverrouillé : une notification en haut de l\'écran, ou l\'écran d\'appel lui-même. Sur un écran verrouillé, l\'appel occupe tout l\'écran dans les deux cas : c\'est la seule façon d\'y répondre sans déverrouiller.</string>
     <string name="keypad">Clavier</string>
     <string name="later">Plus tard</string>
     <string name="merge">Fusionner</string>

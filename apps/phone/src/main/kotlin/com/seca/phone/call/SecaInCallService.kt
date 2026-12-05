@@ -32,8 +32,12 @@ class SecaInCallService : InCallService() {
         val ringing = call.details.state == Call.STATE_RINGING
         // A ringing call is announced by its notification, which fills the screen when the
         // phone is locked. Without notifications or without that full screen, the call screen
-        // opens right away: a call must never go unseen. Outgoing calls always open it.
-        val announced = ringing && manager?.areNotificationsEnabled() == true && manager.fullScreenAllowed()
+        // opens right away: a call must never go unseen. The one exception is a call the owner
+        // asked to be told about as a notification while the phone is in use — there the
+        // notification is the announcement, and opening the screen anyway would be exactly the
+        // interruption that choice was about. Outgoing calls always open it.
+        val announced = ringing && manager?.areNotificationsEnabled() == true &&
+            (manager.fullScreenAllowed() || IncomingCallSettings(this).headsUpNow())
         if (!announced) openScreen()
     }
 

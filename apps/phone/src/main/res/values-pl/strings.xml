@@ -141,6 +141,10 @@
     <string name="hide">Ukryj</string>
     <string name="history">Historia</string>
     <string name="hold">Zawieś</string>
+    <string name="incoming_display">Wyświetlanie połączeń przychodzących</string>
+    <string name="incoming_display_full_screen">Pełny ekran</string>
+    <string name="incoming_display_heads_up">Powiadomienie wyskakujące</string>
+    <string name="incoming_display_hint">Gdy telefon jest odblokowany: powiadomienie u góry ekranu albo od razu ekran połączenia. Na zablokowanym ekranie połączenie zawsze zajmuje cały ekran — to jedyny sposób, żeby odebrać je bez odblokowywania.</string>
     <string name="keypad">Klawiatura</string>
     <string name="later">Później</string>
     <string name="merge">Scal</string>

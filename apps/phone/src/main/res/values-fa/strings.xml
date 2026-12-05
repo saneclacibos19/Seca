@@ -143,6 +143,10 @@
     <string name="hide">پنهان کردن</string>
     <string name="history">تاریخچه</string>
     <string name="hold">انتظار</string>
+    <string name="incoming_display">نمایش تماس‌های ورودی</string>
+    <string name="incoming_display_full_screen">تمام‌صفحه</string>
+    <string name="incoming_display_heads_up">اعلان شناور</string>
+    <string name="incoming_display_hint">وقتی گوشی قفل نیست: اعلانی در بالای صفحه یا خود صفحهٔ تماس. روی صفحهٔ قفل‌شده، تماس در هر دو حالت تمام صفحه را می‌گیرد؛ تنها راه پاسخ دادن بدون باز کردن قفل همین است.</string>
     <string name="keypad">صفحه‌کلید</string>
     <string name="later">بعداً</string>
     <string name="merge">ادغام</string>
