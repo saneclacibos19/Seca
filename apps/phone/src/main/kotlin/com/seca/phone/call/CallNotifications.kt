@@ -41,7 +41,8 @@ internal object CallNotifications {
     private const val MISSED_ID = 8
 
     /** Decoding a photo takes a moment; each caller's is drawn once per call. */
-    private val icons = HashMap<String, Icon>()
+    private data class AvatarKey(val title: String, val contactId: Long?, val tone: Int, val shape: SecaAvatarShape)
+    private val icons = HashMap<AvatarKey, Icon>()
 
     /**
      * Whether the call screen is in front of the owner.
@@ -216,14 +217,14 @@ internal object CallNotifications {
     /** The caller's face, cut to the same shape the call screen cuts it to (#25). */
     private fun iconOf(context: Context, view: CallView, title: String): Icon {
         val shape = view.caller?.shape ?: SecaAvatarShape.Playful
-        return icons.getOrPut("${view.number}|${view.caller?.contactId}|$shape") {
+        val key = AvatarKey(title, view.caller?.contactId, view.caller?.tone ?: 0, shape)
+        return icons.getOrPut(key) {
             NotificationAvatars.iconFor(
                 context = context,
-                name = title,
-                contactId = view.caller?.contactId,
-                tone = view.caller?.tone ?: 0,
-                shape = shape,
-                seed = title,
+                name = key.title,
+                contactId = key.contactId,
+                tone = key.tone,
+                shape = key.shape,
             )
         }
     }

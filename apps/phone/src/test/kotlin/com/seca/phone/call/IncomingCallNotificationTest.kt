@@ -11,6 +11,7 @@ import android.telecom.TelecomManager
 import androidx.test.core.app.ApplicationProvider
 import com.seca.core.model.Profile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -138,6 +139,15 @@ class IncomingCallNotificationTest {
             "and the style is Android's own call one, which is what draws an incoming call as a call",
             notification.extras.getString(Notification.EXTRA_TEMPLATE).orEmpty().endsWith("CallStyle"),
         )
+    }
+
+    @Test
+    fun `the avatar refreshes when the network supplies a name for the same number`() {
+        val call = ringing("06 12 34 56 78")
+        val before = CallNotifications.incoming(context, call, fillsScreen = false)
+        val after = CallNotifications.incoming(context, call.copy(networkName = "Camille"), fillsScreen = false)
+
+        assertNotSame(before.getLargeIcon(), after.getLargeIcon())
     }
 
     @Test

@@ -21,10 +21,7 @@ import com.seca.core.design.pathFor
  * contact's photo when there is one, else their initials on a colour of the
  * phone's own palette.
  *
- * The face is cut to the same shape the apps cut it to — the caller's own, or the one the owner
- * chose for everybody — and the corners left transparent, because a notification has no way to
- * clip a bitmap itself: without this the photo arrives as a square beside a shaped one on the
- * call screen.
+ * Callers can request a shape, which is baked into the bitmap with transparent corners.
  */
 object NotificationAvatars {
 
@@ -39,9 +36,8 @@ object NotificationAvatars {
         name: String,
         contactId: Long? = null,
         tone: Int = 0,
-        shape: SecaAvatarShape = SecaAvatarShape.Playful,
-        seed: String = name,
-    ): Icon = Icon.createWithBitmap(bitmapFor(context, name, contactId, tone, shape, seed))
+        shape: SecaAvatarShape? = null,
+    ): Icon = Icon.createWithBitmap(bitmapFor(context, name, contactId, tone, shape))
 
     /** The same avatar as a bitmap, for the places where Android refuses an icon made of one. */
     fun bitmapFor(
@@ -49,11 +45,10 @@ object NotificationAvatars {
         name: String,
         contactId: Long? = null,
         tone: Int = 0,
-        shape: SecaAvatarShape = SecaAvatarShape.Playful,
-        seed: String = name,
+        shape: SecaAvatarShape? = null,
     ): Bitmap {
         val face = photoOf(context, contactId) ?: initialsOf(context, name, tone)
-        return cutTo(face, shape.pathFor(seed, SIZE.toFloat()))
+        return if (shape == null) face else cutTo(face, shape.pathFor(name, SIZE.toFloat()))
     }
 
     /** [face] drawn inside [shape] on a transparent field, which is what a notification needs. */

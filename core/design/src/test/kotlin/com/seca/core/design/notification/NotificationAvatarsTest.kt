@@ -41,6 +41,12 @@ class NotificationAvatarsTest {
     }
 
     @Test
+    fun `no requested shape preserves the original bitmap`() {
+        val bitmap = NotificationAvatars.bitmapFor(context, "Camille Durand")
+        assertEquals(255, bitmap.getPixel(0, 0) ushr 24)
+    }
+
+    @Test
     fun `a face is cut to its shape and does not arrive a square`() {
         for (shape in SecaAvatarShape.entries) {
             val bitmap = face(shape)
