@@ -7,16 +7,24 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.provider.ContactsContract
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import com.seca.core.design.SecaAvatarShape
+import com.seca.core.design.pathFor
 
 /**
  * Avatars for notifications, drawn outside Compose as the apps draw them: the
  * contact's photo when there is one, else their initials on a colour of the
- * phone's own palette. Android crops them into a circle.
+ * phone's own palette.
+ *
+ * The face is cut to the same shape the apps cut it to — the caller's own, or the one the owner
+ * chose for everybody — and the corners left transparent, because a notification has no way to
+ * clip a bitmap itself: without this the photo arrives as a square beside a shaped one on the
+ * call screen.
  */
 object NotificationAvatars {
 
@@ -25,13 +33,37 @@ object NotificationAvatars {
     private const val ONE_LETTER = 0.44f
     private const val TONES = 3
 
-    /** The contact's photo, or the initials of [name] on the colour of [tone]. */
-    fun iconFor(context: Context, name: String, contactId: Long? = null, tone: Int = 0): Icon =
-        Icon.createWithBitmap(bitmapFor(context, name, contactId, tone))
+    /** The contact's photo, or the initials of [name] on the colour of [tone], cut to [shape]. */
+    fun iconFor(
+        context: Context,
+        name: String,
+        contactId: Long? = null,
+        tone: Int = 0,
+        shape: SecaAvatarShape = SecaAvatarShape.Playful,
+        seed: String = name,
+    ): Icon = Icon.createWithBitmap(bitmapFor(context, name, contactId, tone, shape, seed))
 
     /** The same avatar as a bitmap, for the places where Android refuses an icon made of one. */
-    fun bitmapFor(context: Context, name: String, contactId: Long? = null, tone: Int = 0): Bitmap =
-        photoOf(context, contactId) ?: initialsOf(context, name, tone)
+    fun bitmapFor(
+        context: Context,
+        name: String,
+        contactId: Long? = null,
+        tone: Int = 0,
+        shape: SecaAvatarShape = SecaAvatarShape.Playful,
+        seed: String = name,
+    ): Bitmap {
+        val face = photoOf(context, contactId) ?: initialsOf(context, name, tone)
+        return cutTo(face, shape.pathFor(seed, SIZE.toFloat()))
+    }
+
+    /** [face] drawn inside [shape] on a transparent field, which is what a notification needs. */
+    private fun cutTo(face: Bitmap, shape: Path): Bitmap {
+        val cut = createBitmap(SIZE, SIZE)
+        val canvas = Canvas(cut)
+        canvas.clipPath(shape)
+        canvas.drawBitmap(face, 0f, 0f, null)
+        return cut
+    }
 
     /** The accent Android gives notifications of the Seca apps, taken from the wallpaper. */
     fun accentOf(context: Context): Int = context.getColor(android.R.color.system_accent1_600)

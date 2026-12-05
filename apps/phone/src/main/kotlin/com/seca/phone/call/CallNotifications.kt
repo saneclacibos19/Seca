@@ -15,6 +15,7 @@ import android.provider.ContactsContract
 import android.provider.ContactsContract.PhoneLookup
 import android.telecom.Call
 import com.seca.core.contacts.PhoneNumbers
+import com.seca.core.design.SecaAvatarShape
 import com.seca.core.design.notification.NotificationAvatars
 import com.seca.phone.CarrierNames
 import com.seca.phone.MainActivity
@@ -212,10 +213,20 @@ internal object CallNotifications {
             .build()
     }
 
-    private fun iconOf(context: Context, view: CallView, title: String): Icon =
-        icons.getOrPut("${view.number}|${view.caller?.contactId}") {
-            NotificationAvatars.iconFor(context, title, view.caller?.contactId, view.caller?.tone ?: 0)
+    /** The caller's face, cut to the same shape the call screen cuts it to (#25). */
+    private fun iconOf(context: Context, view: CallView, title: String): Icon {
+        val shape = view.caller?.shape ?: SecaAvatarShape.Playful
+        return icons.getOrPut("${view.number}|${view.caller?.contactId}|$shape") {
+            NotificationAvatars.iconFor(
+                context = context,
+                name = title,
+                contactId = view.caller?.contactId,
+                tone = view.caller?.tone ?: 0,
+                shape = shape,
+                seed = title,
+            )
         }
+    }
 
     /**
      * Opens the in-call screen; with [answer], the screen answers as it opens.
