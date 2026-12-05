@@ -1,0 +1,1 @@
+Added Russian localization and a heads-up notification option for incoming calls. Caller avatars in call notifications follow the selected shape.
