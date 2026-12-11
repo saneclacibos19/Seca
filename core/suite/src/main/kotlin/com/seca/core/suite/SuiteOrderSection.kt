@@ -146,6 +146,7 @@ object SuiteOrderSync {
     internal const val ACTION = "com.seca.suite.action.ORDER"
     private const val EXTRA_ORDER = "order"
     private const val EXTRA_PLAIN_NAMES = "plain_names"
+    private const val EXTRA_LAUNCHER_HUE = "launcher_hue"
     private const val SEPARATOR = ","
 
     /** The order the bar stands in, here and in the siblings. */
@@ -164,6 +165,18 @@ object SuiteOrderSync {
     fun setPlainNames(context: Context, plain: Boolean) {
         LauncherEntry.apply(context, plain)
         tell(context) { putExtra(EXTRA_PLAIN_NAMES, plain) }
+    }
+
+    /**
+     * The launcher icon's colour, here and in the siblings.
+     *
+     * An app can only change its own launcher entry, and only while it runs: without this the
+     * two apps that are not open keep the old icon until somebody opens them.
+     */
+    fun setLauncherHue(context: Context, hue: Float) {
+        if (LauncherEntry.applyHue(context, hue)) {
+            tell(context) { putExtra(EXTRA_LAUNCHER_HUE, hue) }
+        }
     }
 
     private fun tell(context: Context, extras: Intent.() -> Intent) {
@@ -192,6 +205,11 @@ object SuiteOrderSync {
             } else {
                 null
             }
+            val hue = if (intent.hasExtra(EXTRA_LAUNCHER_HUE)) {
+                intent.getFloatExtra(EXTRA_LAUNCHER_HUE, 0f)
+            } else {
+                null
+            }
             // Renaming the launcher entry is a call into the package manager, which is not a
             // thing to do on the thread that draws.
             val pending = goAsync()
@@ -199,6 +217,7 @@ object SuiteOrderSync {
                 try {
                     order?.let { SuiteOrder.store(context, it) }
                     plain?.let { LauncherEntry.apply(context, it) }
+                    hue?.let { LauncherEntry.applyHue(context, it) }
                 } finally {
                     pending.finish()
                 }

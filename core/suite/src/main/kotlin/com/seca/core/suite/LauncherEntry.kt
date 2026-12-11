@@ -26,12 +26,18 @@ object LauncherEntry {
         sync(context)
     }
 
-    /** Remembers the hue of the icon — the palette's — and applies it. */
-    fun applyHue(context: Context, hue: Float) {
+    /**
+     * Remembers the hue of the icon — the palette's — and applies it.
+     *
+     * True when it is a different hue than the one on show: a caller that has to tell the other
+     * apps about it only needs to when something actually changed.
+     */
+    fun applyHue(context: Context, hue: Float): Boolean {
         val index = (hue.mod(360f) / STEP).toInt().mod(HUES)
-        if (notes(context).contains(KEY_HUE) && notes(context).getInt(KEY_HUE, DEFAULT) == index) return
+        if (notes(context).contains(KEY_HUE) && notes(context).getInt(KEY_HUE, DEFAULT) == index) return false
         notes(context).edit { putInt(KEY_HUE, index) }
         sync(context)
+        return true
     }
 
     /**

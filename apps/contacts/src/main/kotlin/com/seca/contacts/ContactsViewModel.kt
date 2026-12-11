@@ -54,7 +54,7 @@ import com.seca.core.design.SecaPaletteSpec
 import com.seca.core.design.launcherHue
 import com.seca.core.design.secaPaletteOf
 import com.seca.core.design.dynamicLauncherHue
-import com.seca.core.suite.LauncherEntry
+import com.seca.core.suite.SuiteOrderSync
 import com.seca.core.design.secaPaletteOf
 import com.seca.core.design.stored
 
@@ -721,7 +721,7 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
 
     private fun refreshPreferences() {
         // The launcher icon wears the palette too, so it is set where the palette is known.
-        LauncherEntry.applyHue(
+        SuiteOrderSync.setLauncherHue(
             getApplication(),
             store.palette()?.launcherHue() ?: dynamicLauncherHue(getApplication()),
         )

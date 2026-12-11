@@ -38,7 +38,7 @@ import com.seca.core.design.SecaCustomPalette
 import com.seca.core.design.dynamicLauncherHue
 import com.seca.core.design.launcherHue
 import com.seca.core.design.secaPaletteOf
-import com.seca.core.suite.LauncherEntry
+import com.seca.core.suite.SuiteOrderSync
 import com.seca.core.design.stored
 
 /** The app's screens; the last entry of the back stack is the one shown. */
@@ -238,7 +238,7 @@ class PhoneViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The launcher icon wears the palette too: whichever app changes it changes its own. */
     private fun wearLauncherHue(palette: SecaPaletteSpec?) {
-        LauncherEntry.applyHue(getApplication(), palette?.launcherHue() ?: dynamicLauncherHue(getApplication()))
+        SuiteOrderSync.setLauncherHue(getApplication(), palette?.launcherHue() ?: dynamicLauncherHue(getApplication()))
     }
 
     /** Takes a palette the owner mixed out of the row; the wallpaper's colours if it was on show. */

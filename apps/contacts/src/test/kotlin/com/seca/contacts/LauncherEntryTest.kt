@@ -5,6 +5,8 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import com.seca.core.suite.LauncherEntry
+import com.seca.core.suite.SuiteOrderSync
+import org.robolectric.Shadows.shadowOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,6 +53,28 @@ class LauncherEntryTest {
         LauncherEntry.apply(context, plain = false)
 
         assertEquals(listOf(".LauncherSeca14"), enabledEntries())
+    }
+
+    @Test
+    fun `the other two apps are told, so their icons change too`() {
+        SuiteOrderSync.setLauncherHue(context, 210f)
+
+        val hues = shadowOf(context).broadcastIntents
+            .filter { it.action == "com.seca.suite.action.ORDER" && it.hasExtra("launcher_hue") }
+            .map { it.getFloatExtra("launcher_hue", -1f) }
+
+        // Both siblings, and only them: the app that changed does it to itself directly.
+        assertEquals(listOf(210f, 210f), hues.sorted())
+    }
+
+    @Test
+    fun `the same hue again says nothing`() {
+        SuiteOrderSync.setLauncherHue(context, 210f)
+        val after = shadowOf(context).broadcastIntents.size
+
+        SuiteOrderSync.setLauncherHue(context, 210f)
+
+        assertEquals(after, shadowOf(context).broadcastIntents.size)
     }
 
     @Test
