@@ -1,0 +1,84 @@
+# Builds the three APKs and publishes them as a GitHub release.
+#
+# The APKs are signed with this fork's key when its four secrets are present — SECA_KEYSTORE_BASE64,
+# SECA_STORE_PASSWORD, SECA_KEY_ALIAS and SECA_KEY_PASSWORD — and with the debug key otherwise, so a
+# release can still be cut from a clone that has no key. A debug-signed APK cannot update one signed
+# by the fork's key: it has to be uninstalled first, and the release notes must say so.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Sign with the fork's key, or with the debug one
+        id: signing
+        env:
+          KEYSTORE: ${{ secrets.SECA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SECA_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SECA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SECA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/seca.jks"
+            mkdir -p "$HOME/.gradle"
+            {
+              echo "seca.release.storeFile=$RUNNER_TEMP/seca.jks"
+              echo "seca.release.storePassword=$STORE_PASSWORD"
+              echo "seca.release.keyAlias=$KEY_ALIAS"
+              echo "seca.release.keyPassword=$KEY_PASSWORD"
+            } >> "$HOME/.gradle/gradle.properties"
+            echo "flags=" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No signing key in this repository's secrets: the APKs are signed with the debug key and cannot update an installation signed by the fork's key."
+            echo "flags=-Pseca.signReleaseWithDebugKey" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the three APKs
+        run: >-
+          ./gradlew
+          :apps:contacts:assembleRelease
+          :apps:phone:assembleRelease
+          :apps:messages:assembleRelease
+          ${{ steps.signing.outputs.flags }}
+
+      - name: Name them as the releases are named
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' apps/contacts/build.gradle.kts)
+          mkdir -p out
+          for app in contacts phone messages; do
+            cp "apps/$app/build/outputs/apk/release/$app-release.apk" "out/seca-$app-$version.apk"
+          done
+          ls -la out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          notes="docs/releases/$tag.md"
+          title="Seca ${tag#v}"
+          # A release is a page people read before they install anything; without notes it is a
+          # list of three files. The file is per tag so an older release keeps its own words.
+          if [ -f "$notes" ]; then
+            gh release create "$tag" out/*.apk --title "$title" --notes-file "$notes"
+          else
+            gh release create "$tag" out/*.apk --title "$title" --generate-notes
+          fi
