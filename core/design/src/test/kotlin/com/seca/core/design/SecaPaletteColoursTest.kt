@@ -33,7 +33,7 @@ class SecaPaletteColoursTest {
     fun `the accent is the colour that was picked, not a shade of it`() {
         val vivid = SecaSeed(hue = 120f, chroma = 1f, lightness = 0.5f)
 
-        val scheme = lightSchemeFor(theme(vivid), SecaAppIdentity.Contacts)
+        val scheme = lightSchemeFor(theme(vivid))
 
         assertEquals(Color.hsl(120f, 1f, 0.5f), scheme.primary)
         assertEquals(Color.hsl(120f, 1f, 0.5f), scheme.secondary)
@@ -47,7 +47,6 @@ class SecaPaletteColoursTest {
                 secondary = SecaSeed(120f, 0.9f, 0.5f),
                 tertiary = SecaSeed(300f, 0.9f, 0.55f),
             ),
-            SecaAppIdentity.Contacts,
         )
 
         // A hue read back out of pixels is a degree or so off its own arithmetic.
@@ -73,8 +72,8 @@ class SecaPaletteColoursTest {
             backgroundBrightness = 1.5f,
         )
 
-        lightSchemeFor(old, SecaAppIdentity.Contacts)
-        darkSchemeFor(old, SecaAppIdentity.Contacts)
+        lightSchemeFor(old)
+        darkSchemeFor(old)
     }
 
     @Test
@@ -82,7 +81,6 @@ class SecaPaletteColoursTest {
         for (lightness in listOf(LIGHTNESS_MIN, 0.4f, STARTING_LIGHTNESS, 0.7f, LIGHTNESS_MAX)) {
             val scheme = lightSchemeFor(
                 theme(SecaSeed(120f, 1f, lightness)),
-                SecaAppIdentity.Contacts,
             )
 
             val contrast = contrast(scheme.primary, scheme.onPrimary)

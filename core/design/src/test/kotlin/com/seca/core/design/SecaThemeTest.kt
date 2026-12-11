@@ -30,7 +30,7 @@ class SecaThemeTest {
         var actual = Color.Unspecified
         composeRule.setContent {
             expected = dynamicLightColorScheme(LocalContext.current).primary
-            SecaTheme(SecaAppIdentity.Contacts, darkTheme = false) {
+            SecaTheme(darkTheme = false) {
                 actual = MaterialTheme.colorScheme.primary
                 Text("dynamic")
             }
@@ -44,7 +44,7 @@ class SecaThemeTest {
         val primaries = mutableMapOf<SecaAppIdentity, Color>()
         composeRule.setContent {
             SecaAppIdentity.entries.forEach { identity ->
-                SecaTheme(identity = identity, palette = SecaPalette.Ocean, darkTheme = false) {
+                SecaTheme(palette = SecaPalette.Ocean, darkTheme = false) {
                     primaries[identity] = MaterialTheme.colorScheme.primary
                     Text("probe-${identity.name}")
                 }
@@ -60,7 +60,7 @@ class SecaThemeTest {
         val primaries = mutableMapOf<SecaPalette, Color>()
         composeRule.setContent {
             SecaPalette.entries.forEach { palette ->
-                SecaTheme(identity = SecaAppIdentity.Contacts, palette = palette, darkTheme = false) {
+                SecaTheme(palette = palette, darkTheme = false) {
                     primaries[palette] = MaterialTheme.colorScheme.primary
                     Text("palette-${palette.name}")
                 }
@@ -75,7 +75,7 @@ class SecaThemeTest {
         val containers = mutableMapOf<SecaPalette, Color>()
         composeRule.setContent {
             SecaPalette.entries.forEach { palette ->
-                SecaTheme(identity = SecaAppIdentity.Contacts, palette = palette, darkTheme = false) {
+                SecaTheme(palette = palette, darkTheme = false) {
                     containers[palette] = MaterialTheme.colorScheme.primaryContainer
                     Text("container-${palette.name}")
                 }
@@ -90,11 +90,11 @@ class SecaThemeTest {
         var light = Color.Unspecified
         var dark = Color.Unspecified
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 light = MaterialTheme.colorScheme.surface
                 Text("light")
             }
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = true) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = true) {
                 dark = MaterialTheme.colorScheme.surface
                 Text("dark")
             }
@@ -108,7 +108,7 @@ class SecaThemeTest {
         var shapes: Shapes? = null
         var typography: Typography? = null
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 shapes = MaterialTheme.shapes
                 typography = MaterialTheme.typography
                 Text("probe")
@@ -136,11 +136,11 @@ class SecaThemeTest {
         var light: ColorScheme? = null
         var dark: ColorScheme? = null
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 light = MaterialTheme.colorScheme
                 Text("light")
             }
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = true) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = true) {
                 dark = MaterialTheme.colorScheme
                 Text("dark")
             }
@@ -159,11 +159,11 @@ class SecaThemeTest {
         var plain: ColorScheme? = null
         var black: ColorScheme? = null
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = true) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = true) {
                 plain = MaterialTheme.colorScheme
                 Text("dark")
             }
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = true, black = true) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = true, black = true) {
                 black = MaterialTheme.colorScheme
                 Text("black")
             }
@@ -186,11 +186,11 @@ class SecaThemeTest {
         var plain: ColorScheme? = null
         var black: ColorScheme? = null
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 plain = MaterialTheme.colorScheme
                 Text("light")
             }
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false, black = true) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false, black = true) {
                 black = MaterialTheme.colorScheme
                 Text("light-black")
             }

@@ -55,7 +55,7 @@ fun CatalogScreen() {
     var identity by remember { mutableStateOf(SecaAppIdentity.Contacts) }
     var palette by remember { mutableStateOf(SecaPalette.Ocean) }
 
-    SecaTheme(identity = identity, palette = palette) {
+    SecaTheme(palette = palette) {
         Scaffold(
             bottomBar = {
                 SecaSuiteBar(current = identity, onSelect = { identity = it })

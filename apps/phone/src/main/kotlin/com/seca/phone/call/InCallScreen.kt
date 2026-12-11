@@ -122,7 +122,7 @@ internal fun InCallRoot(onScreenOffNearEar: (Boolean) -> Unit, onDone: () -> Uni
     val context = LocalContext.current
     val labels = remember(context) { InCallSettings(context).showLabels }
     val bySwipe = remember(context) { InCallSettings(context).swipeToAct }
-    SecaTheme(identity = SecaAppIdentity.Phone, palette = palette, black = black) {
+    SecaTheme(palette = palette, black = black) {
         CompositionLocalProvider(LocalCallLabels provides labels, LocalSwipeToAct provides bySwipe) {
             Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
                 if (shown != null) CallScreen(shown, calls, audio, black = black)

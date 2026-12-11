@@ -198,7 +198,7 @@ fun PhoneApp(
         if (viewModel.backStack.size > 1) viewModel.back() else viewModel.setQuery("")
     }
 
-    SecaTheme(identity = SecaAppIdentity.Phone, palette = ui.palette, black = ui.black) {
+    SecaTheme(palette = ui.palette, black = ui.black) {
         simChoice?.let { ask ->
             SimChooserDialog(
                 sims = ask.sims,

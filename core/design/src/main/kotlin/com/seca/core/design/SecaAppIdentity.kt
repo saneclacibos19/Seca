@@ -6,9 +6,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 /**
  * Which Seca app is being themed.
  *
- * All three share tokens, shapes, typography and motion; only the accent
- * differs, so the family reads as one system while each app stays
- * recognisable at a glance.
+ * All three share tokens, colours, shapes, typography and motion: one accent, one palette. The
+ * apps are told apart by their icons and the glyph on them, not by a colour of their own.
  */
 enum class SecaAppIdentity(val packageName: String) {
     Contacts("com.seca.contacts"),

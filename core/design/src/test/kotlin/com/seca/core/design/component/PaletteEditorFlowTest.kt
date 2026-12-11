@@ -42,7 +42,7 @@ class PaletteEditorFlowTest {
         composeRule.setContent {
             var palette by remember { mutableStateOf<SecaPaletteSpec?>(SecaPalette.Ocean) }
             var mixed by remember { mutableStateOf(emptyList<SecaCustomPalette>()) }
-            SecaTheme(SecaAppIdentity.Contacts, palette = palette) {
+            SecaTheme(palette = palette) {
                 SecaPaletteSection(
                     palette = palette,
                     mixed = mixed,
@@ -102,7 +102,7 @@ class PaletteEditorFlowTest {
         )
 
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, palette = odd) {
+            SecaTheme(palette = odd) {
                 SecaPaletteSection(
                     palette = odd,
                     mixed = listOf(odd),

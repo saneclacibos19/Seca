@@ -97,7 +97,7 @@ class ScreenshotsTest {
 
     private fun shoot(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
         composeRule.setContent {
-            SecaTheme(identity = SecaAppIdentity.Contacts, palette = SecaPalette.Ocean, darkTheme = dark) { content() }
+            SecaTheme(palette = SecaPalette.Ocean, darkTheme = dark) { content() }
         }
         composeRule.waitForIdle()
         val image = composeRule.onAllNodes(isRoot())[0].captureToImage().asAndroidBitmap()

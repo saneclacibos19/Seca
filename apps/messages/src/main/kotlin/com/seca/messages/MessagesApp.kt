@@ -96,7 +96,7 @@ fun MessagesApp(
         if (viewModel.backStack.size > 1) viewModel.back() else viewModel.setQuery("")
     }
 
-    SecaTheme(identity = SecaAppIdentity.Messages, palette = ui.palette, black = ui.black) {
+    SecaTheme(palette = ui.palette, black = ui.black) {
         BackgroundAccessPrompt()
         if (!smsGranted) {
             Scaffold(

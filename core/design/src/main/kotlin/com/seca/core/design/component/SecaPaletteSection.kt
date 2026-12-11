@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.seca.core.design.MOST_MIXED
 import com.seca.core.design.HUE_MAX
 import com.seca.core.design.NEUTRAL_STARTING_CHROMA
 import com.seca.core.design.R
@@ -79,8 +80,8 @@ fun SecaPaletteSection(
     modifier: Modifier = Modifier,
 ) {
     // Which mixed palette wears the cross, which one is being deleted, which one is being mixed.
-    var crossed by remember { mutableStateOf<Int?>(null) }
-    var deleting by remember { mutableStateOf<Int?>(null) }
+    var crossed by remember { mutableStateOf<SecaCustomPalette?>(null) }
+    var deleting by remember { mutableStateOf<SecaCustomPalette?>(null) }
     var editing by remember { mutableStateOf<Editing?>(null) }
 
     Column(modifier.padding(top = 16.dp, bottom = 8.dp)) {
@@ -137,8 +138,8 @@ fun SecaPaletteSection(
                             else -> onPick(custom)
                         }
                     },
-                    onLongClick = { crossed = if (crossed == index) null else index },
-                    onDelete = if (crossed == index) ({ deleting = index }) else null,
+                    onLongClick = { crossed = if (crossed == custom) null else custom },
+                    onDelete = if (crossed == custom) ({ deleting = custom }) else null,
                 )
             }
             if (mixed.size < MOST_MIXED) {
@@ -149,7 +150,7 @@ fun SecaPaletteSection(
         }
     }
 
-    deleting?.let { index ->
+    deleting?.let { doomed ->
         SecaDialog(
             onDismiss = {
                 deleting = null
@@ -161,7 +162,7 @@ fun SecaPaletteSection(
             dismissLabel = stringResource(R.string.design_cancel),
             destructive = true,
             onConfirm = {
-                mixed.getOrNull(index)?.let(onDelete)
+                onDelete(doomed)
                 deleting = null
                 crossed = null
             },
@@ -624,9 +625,6 @@ private fun startingPalette(): SecaCustomPalette = SecaCustomPalette(
         neutral2 = SecaSeed(210f, NEUTRAL_STARTING_CHROMA * 2, STARTING_LIGHTNESS),
     ),
 )
-
-/** As many themes of the owner's own as the row holds. */
-private const val MOST_MIXED = 6
 
 /** How many launcher colours exist, and how colourful and light the icon is drawn. */
 private const val ICON_COLOURS = 24

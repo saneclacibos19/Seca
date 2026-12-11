@@ -55,7 +55,7 @@ class SecaPaletteSectionTest {
         deleted: MutableList<SecaCustomPalette> = mutableListOf(),
     ) {
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts) {
+            SecaTheme() {
                 SecaPaletteSection(
                     palette = palette,
                     mixed = mixed,
@@ -106,7 +106,7 @@ class SecaPaletteSectionTest {
     fun `the editor says what each colour is called, and opens it for a change`() {
         val custom = mixed
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts) { Fields(custom) {} }
+            SecaTheme() { Fields(custom) {} }
         }
 
         // Six rows, each naming the colour it holds: 210 is the cyan of the set.

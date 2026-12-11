@@ -67,7 +67,7 @@ class PaletteScreenshotsTest {
 
     private fun show() {
         composeRule.setContent {
-            SecaTheme(identity = SecaAppIdentity.Contacts, palette = SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(palette = SecaPalette.Ocean, darkTheme = false) {
                 SecaPaletteSection(
                     palette = SecaPalette.Ocean,
                     mixed = mixed,
@@ -95,7 +95,7 @@ class PaletteScreenshotsTest {
         // The fields rather than the dialog: a dialog is a window of its own, and a window
         // cannot be captured together with the screen it sits on.
         composeRule.setContent {
-            SecaTheme(identity = SecaAppIdentity.Contacts, palette = SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(palette = SecaPalette.Ocean, darkTheme = false) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Fields(mixed.first()) {}
                 }
@@ -109,7 +109,7 @@ class PaletteScreenshotsTest {
     fun picker() {
         assumeTrue("SECA_SCREENSHOTS names no folder", folder != null)
         composeRule.setContent {
-            SecaTheme(identity = SecaAppIdentity.Contacts, palette = SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(palette = SecaPalette.Ocean, darkTheme = false) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     ColourFields(mixed.first().seeds.primary) {}
                 }
@@ -123,7 +123,7 @@ class PaletteScreenshotsTest {
     fun icons() {
         assumeTrue("SECA_SCREENSHOTS names no folder", folder != null)
         composeRule.setContent {
-            SecaTheme(identity = SecaAppIdentity.Contacts, palette = SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(palette = SecaPalette.Ocean, darkTheme = false) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     IconFields(210f) {}
                 }

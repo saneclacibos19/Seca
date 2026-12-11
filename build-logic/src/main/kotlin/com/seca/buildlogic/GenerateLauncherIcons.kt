@@ -107,9 +107,6 @@ abstract class GenerateLauncherIcons : DefaultTask() {
         /** The background of one variant: as colourful as a palette's primary, at the same lightness. */
         fun colorOf(index: Int): Int = hsl(hueOf(index), 0.55f, 0.33f)
 
-        /** Which variant a hue lands on: the nearest of the twenty-four. */
-        fun indexOf(hue: Float): Int = ((hue % 360f + 360f) % 360f / (360f / HUES)).toInt().mod(HUES)
-
         private fun hex(index: Int) = "#FF%06X".format(colorOf(index) and 0xFFFFFF)
 
         /** HSL to ARGB: the arithmetic Compose's `Color.hsl` does, which an icon resource cannot call. */

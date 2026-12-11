@@ -28,7 +28,7 @@ class SecaSuiteBarTest {
     fun `shows all three apps`() {
         installSiblings(SecaAppIdentity.Phone, SecaAppIdentity.Messages)
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = {})
             }
         }
@@ -42,7 +42,7 @@ class SecaSuiteBarTest {
     fun `shows the apps in French on a French phone`() {
         installSiblings(SecaAppIdentity.Phone, SecaAppIdentity.Messages)
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = {})
             }
         }
@@ -54,7 +54,7 @@ class SecaSuiteBarTest {
         // Two tabs leading to a shop are an advertisement, not navigation, so with no sibling
         // installed the bar is not drawn at all rather than drawn with dead entries.
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = {})
             }
         }
@@ -66,7 +66,7 @@ class SecaSuiteBarTest {
     fun `shows only the apps that are installed`() {
         installSiblings(SecaAppIdentity.Messages)
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = {})
             }
         }
@@ -83,7 +83,7 @@ class SecaSuiteBarTest {
             listOf(SecaAppIdentity.Phone, SecaAppIdentity.Messages, SecaAppIdentity.Contacts),
         )
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = {})
             }
         }
@@ -102,7 +102,7 @@ class SecaSuiteBarTest {
         installSiblings(SecaAppIdentity.Phone, SecaAppIdentity.Messages)
         SuiteOrder.store(ApplicationProvider.getApplicationContext(), listOf(SecaAppIdentity.Messages))
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = {})
             }
         }
@@ -116,7 +116,7 @@ class SecaSuiteBarTest {
         var chosen: SecaAppIdentity? = null
         installSiblings(SecaAppIdentity.Phone, SecaAppIdentity.Messages)
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Contacts, SecaPalette.Ocean, darkTheme = false) {
+            SecaTheme(SecaPalette.Ocean, darkTheme = false) {
                 SecaSuiteBar(current = SecaAppIdentity.Contacts, onSelect = { chosen = it })
             }
         }

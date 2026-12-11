@@ -46,6 +46,9 @@ import com.seca.core.design.color.lightSchemeFor
  * [onDelete] puts a cross over the tile: how a palette of one's own is held and removed, which
  * the four named ones are not offered. [onLongClick] reveals it.
  */
+/** How much of the tile's corner is taken by the place the cross is tapped in. */
+private val DELETE_TARGET = 40.dp
+
 @Composable
 fun SecaPaletteSwatch(
     palette: SecaPaletteSpec?,
@@ -109,13 +112,12 @@ fun SecaPaletteSwatch(
                 }
             }
             if (onDelete != null) {
+                // The cross is small; the place to hit it is not.
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.error)
+                        .size(DELETE_TARGET)
                         .combinedClickable(
                             onClick = onDelete,
                             onLongClick = {},
@@ -123,12 +125,20 @@ fun SecaPaletteSwatch(
                             onLongClickLabel = stringResource(R.string.design_palette_hold),
                         ),
                 ) {
-                    Icon(
-                        SecaIcons.Close,
-                        contentDescription = stringResource(R.string.design_palette_delete_title),
-                        tint = MaterialTheme.colorScheme.onError,
-                        modifier = Modifier.size(14.dp),
-                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(22.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.error),
+                    ) {
+                        Icon(
+                            SecaIcons.Close,
+                            contentDescription = stringResource(R.string.design_palette_delete_title),
+                            tint = MaterialTheme.colorScheme.onError,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
             }
         }
@@ -155,7 +165,7 @@ private fun swatchColors(palette: SecaPaletteSpec?): List<Color> {
             val scheme = if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             listOf(scheme.primary, scheme.secondary, scheme.tertiary)
         } else {
-            val scheme = if (dark) darkSchemeFor(palette, SecaAppIdentity.Contacts) else lightSchemeFor(palette, SecaAppIdentity.Contacts)
+            val scheme = if (dark) darkSchemeFor(palette) else lightSchemeFor(palette)
             listOf(scheme.primary, scheme.secondary, scheme.tertiary)
         }
     }

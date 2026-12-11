@@ -96,7 +96,7 @@ fun ContactsApp(
         if (viewModel.backStack.size > 1) viewModel.back() else viewModel.setQuery("")
     }
 
-    SecaTheme(identity = SecaAppIdentity.Contacts, palette = ui.palette, black = ui.black) {
+    SecaTheme(palette = ui.palette, black = ui.black) {
         if (!permissionGranted) {
             Scaffold(
                 containerColor = MaterialTheme.colorScheme.surface,

@@ -33,7 +33,6 @@ import android.content.Context
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SecaTheme(
-    identity: SecaAppIdentity,
     palette: SecaPaletteSpec? = null,
     darkTheme: Boolean = isSystemInDarkTheme(),
     black: Boolean = false,
@@ -43,19 +42,9 @@ fun SecaTheme(
     val colorScheme = when {
         palette == null && darkTheme -> dynamicDarkColorScheme(context)
         palette == null -> dynamicLightColorScheme(context)
-        darkTheme -> darkSchemeFor(palette, identity)
-        else -> lightSchemeFor(palette, identity)
+        darkTheme -> darkSchemeFor(palette)
+        else -> lightSchemeFor(palette)
     }.let { if (darkTheme && black) it.pureBlack() else it }
-
-    // Profile colours start from the palette itself rather than from each app's shifted hue,
-    // so a profile wears the same colour in all three apps.
-    val toneScheme = remember(palette, darkTheme, colorScheme) {
-        when {
-            palette == null -> colorScheme
-            darkTheme -> darkSchemeFor(palette, SecaAppIdentity.Contacts)
-            else -> lightSchemeFor(palette, SecaAppIdentity.Contacts)
-        }
-    }
 
     // The expressive motion scheme gives components their springy, slightly
     // overshooting movement: the other half of M3 Expressive, besides shape.
@@ -66,7 +55,7 @@ fun SecaTheme(
         typography = SecaTypography,
     ) {
         CompositionLocalProvider(
-            LocalToneScheme provides toneScheme,
+            LocalToneScheme provides colorScheme,
             LocalBlackTheme provides (darkTheme && black),
             content = content,
         )

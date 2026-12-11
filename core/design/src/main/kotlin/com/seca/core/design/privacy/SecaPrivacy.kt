@@ -128,7 +128,7 @@ class SecaAppLock(private val activity: Activity, val appName: String) {
 fun SecaLockGate(lock: SecaAppLock, identity: SecaAppIdentity, content: @Composable () -> Unit) {
     if (lock.locked) {
         LaunchedEffect(Unit) { lock.unlock() }
-        SecaTheme(identity = identity) {
+        SecaTheme() {
             Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
                 SecaEmptyState(
                     icon = SecaIcons.Lock,

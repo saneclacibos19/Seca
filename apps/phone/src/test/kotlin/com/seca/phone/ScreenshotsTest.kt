@@ -167,7 +167,7 @@ class ScreenshotsTest {
 
     private fun shoot(name: String, dark: Boolean = false, lastWindow: Boolean = false, content: @Composable () -> Unit) {
         composeRule.setContent {
-            SecaTheme(identity = SecaAppIdentity.Phone, palette = SecaPalette.Ocean, darkTheme = dark) { content() }
+            SecaTheme(palette = SecaPalette.Ocean, darkTheme = dark) { content() }
         }
         composeRule.waitForIdle()
         // A dialog draws in a window of its own, after the screen's.

@@ -40,7 +40,7 @@ class SecaSwipeAwayTest {
 
     private fun row() {
         composeRule.setContent {
-            SecaTheme(SecaAppIdentity.Messages) {
+            SecaTheme() {
                 SecaSwipeAway(
                     toStart = SwipeAction(
                         onAct = { archived++ },

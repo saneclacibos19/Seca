@@ -168,6 +168,9 @@ private fun readMixed(text: String, legacy: Boolean): SecaCustomPalette? {
 // there would move a theme the owner never touched.
 private val SecaSeed.stored: String get() = "$hue:$chroma:${lightness?.toString() ?: NO_LIGHTNESS}"
 
+/** As many themes of one's own as the settings row holds: the tile that mixes another goes after them. */
+const val MOST_MIXED = 6
+
 /** As far round the wheel as a hue goes. */
 const val HUE_MAX: Float = 360f
 

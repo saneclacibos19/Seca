@@ -49,6 +49,7 @@ import kotlinx.coroutines.withContext
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.seca.core.design.SecaCustomPalette
+import com.seca.core.design.MOST_MIXED
 import com.seca.core.design.SecaPaletteSpec
 import com.seca.core.design.launcherHue
 import com.seca.core.design.secaPaletteOf
@@ -742,6 +743,3 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 }
-
-/** As many palettes of the owner's own as the settings row holds. */
-private const val MOST_MIXED = 6

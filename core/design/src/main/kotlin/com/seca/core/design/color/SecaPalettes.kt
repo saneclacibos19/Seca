@@ -5,7 +5,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.seca.core.design.SecaAppIdentity
 import com.seca.core.design.SecaCustomPalette
 import com.seca.core.design.SecaPaletteSpec
 import com.seca.core.design.SecaSeed
@@ -182,7 +181,7 @@ internal fun Color.hsl(): Triple<Float, Float, Float> {
     return Triple((hue + 360f) % 360f, saturation, lightness)
 }
 
-internal fun lightSchemeFor(palette: SecaPaletteSpec, identity: SecaAppIdentity): ColorScheme {
+internal fun lightSchemeFor(palette: SecaPaletteSpec): ColorScheme {
     val (primarySeed, secondarySeed, tertiarySeed) = accentSeeds(palette)
     val a = lightAccent(primarySeed)
     val b = lightAccent(secondarySeed)
@@ -228,7 +227,7 @@ internal fun lightSchemeFor(palette: SecaPaletteSpec, identity: SecaAppIdentity)
     )
 }
 
-internal fun darkSchemeFor(palette: SecaPaletteSpec, identity: SecaAppIdentity): ColorScheme {
+internal fun darkSchemeFor(palette: SecaPaletteSpec): ColorScheme {
     val (primarySeed, secondarySeed, tertiarySeed) = accentSeeds(palette)
     val a = darkAccent(primarySeed)
     val b = darkAccent(secondarySeed)

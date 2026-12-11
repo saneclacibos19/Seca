@@ -58,6 +58,7 @@ import org.json.JSONObject
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.seca.core.design.SecaAvatarShape
+import com.seca.core.design.MOST_MIXED
 import com.seca.core.design.SecaPaletteSpec
 import com.seca.core.design.SecaCustomPalette
 import com.seca.core.design.dynamicLauncherHue
@@ -992,6 +993,3 @@ private const val BYTES_PER_KB = 1024
 
 /** AMR in a 3GPP file: the one sound format every telephone has understood for twenty years. */
 private const val VOICE_TYPE = "audio/3gpp"
-
-/** As many palettes of the owner's own as the settings row holds. */
-private const val MOST_MIXED = 6
