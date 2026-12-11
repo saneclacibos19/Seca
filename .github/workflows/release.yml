@@ -26,7 +26,16 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      # No SDK action: the runner ships one, and the build asks for the platform and the build
+      # tools it pins. Accepting the licences is what lets it fetch the ones the image lacks.
+      - name: Android SDK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools" 2>/dev/null || true
 
       - name: Sign with the fork's key, or with the debug one
         id: signing
