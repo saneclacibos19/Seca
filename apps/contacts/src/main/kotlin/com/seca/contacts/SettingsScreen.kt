@@ -228,7 +228,14 @@ internal fun SettingsScreen(ui: ContactsUi, viewModel: ContactsViewModel, withWr
                         )
                     }
                     SecaGroupItem(index = 2, count = 5) {
-                        SecaPaletteSection(ui.palette, dynamic, viewModel::setPalette)
+                        SecaPaletteSection(
+                            palette = ui.palette,
+                            mixed = ui.mixed,
+                            dynamic = dynamic,
+                            onPick = viewModel::setPalette,
+                            onKeep = viewModel::saveMixed,
+                            onDelete = viewModel::deleteMixed,
+                        )
                     }
                     SecaGroupItem(index = 3, count = 5) {
                         SecaColourPerPersonRow(ui.colourPerPerson, viewModel::setColourPerPerson)

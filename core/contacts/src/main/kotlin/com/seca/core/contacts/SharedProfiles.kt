@@ -35,6 +35,9 @@ object SharedProfilesContract {
     const val COLUMN_LOOKUP_KEY = "lookup_key"
     const val COLUMN_PROFILE_ID = "profile_id"
     const val COLUMN_PALETTE = "palette"
+
+    /** The palettes the owner mixed, one per line, so the settings can show them all. */
+    const val COLUMN_PALETTE_MIXED = "palette_mixed"
     const val COLUMN_BLACK = "black"
 
     /** The shape faces are cut to: one name on the settings row, one per contact on the assignments. */
@@ -54,6 +57,8 @@ data class SharedProfiles(
     val assignments: Map<String, String> = emptyMap(),
     /** The palette picked in Seca Contacts, by name, or null for the wallpaper colours. */
     val palette: String? = null,
+    /** The palettes the owner mixed, as they are written down, up to six of them (#28). */
+    val mixed: List<String> = emptyList(),
     /** Whether the dark theme goes down to black, as OLED screens are at their best. */
     val black: Boolean = false,
     /** The shape faces are cut to, by name, or null for the playful default (#25). */
@@ -138,17 +143,20 @@ class SharedProfilesClient(private val resolver: ContentResolver) {
                         .takeIf { it >= 0 }?.let { c.getInt(it) == 1 } == true
                     val shape = c.getColumnIndex(SharedProfilesContract.COLUMN_AVATAR_SHAPE)
                         .takeIf { it >= 0 }?.let { c.getString(it) }
+                    val mixed = c.getColumnIndex(SharedProfilesContract.COLUMN_PALETTE_MIXED)
+                        .takeIf { it >= 0 }?.let { c.getString(it) }
                     val perPerson = c.getColumnIndex(SharedProfilesContract.COLUMN_COLOUR_PER_PERSON)
                         .takeIf { it >= 0 }?.let { c.getInt(it) == 1 } == true
                     val calendar = c.getColumnIndex(SharedProfilesContract.COLUMN_CALENDAR)
                         .takeIf { it >= 0 }?.let { c.getString(it) }
-                    Settings(palette, black, shape, perPerson, calendar)
+                    Settings(palette, black, shape, perPerson, calendar, mixed)
                 }
             }
             SharedProfiles(
                 profiles = profiles?.takeIf { it.isNotEmpty() } ?: listOf(Profile.Principal),
                 assignments = assignments.orEmpty(),
                 palette = settings?.palette,
+                mixed = settings?.mixed?.lines()?.filter { it.isNotBlank() }.orEmpty(),
                 black = settings?.black == true,
                 avatarShape = settings?.avatarShape,
                 shapes = shapes,
@@ -164,6 +172,10 @@ class SharedProfilesClient(private val resolver: ContentResolver) {
     /** Sets the palette of every Seca app, kept by Seca Contacts; false when it cannot be reached. */
     suspend fun setPalette(palette: String?): Boolean =
         write(ContentValues().apply { put(SharedProfilesContract.COLUMN_PALETTE, palette) })
+
+    /** Keeps the palettes the owner mixed; one per line, as they are written down. */
+    suspend fun setMixed(mixed: List<String>): Boolean =
+        write(ContentValues().apply { put(SharedProfilesContract.COLUMN_PALETTE_MIXED, mixed.joinToString("\n")) })
 
     /** Takes the dark theme of every Seca app down to black, or back to Material's own. */
     suspend fun setBlack(black: Boolean): Boolean =
@@ -188,6 +200,7 @@ class SharedProfilesClient(private val resolver: ContentResolver) {
         val avatarShape: String?,
         val colourPerPerson: Boolean,
         val calendar: String?,
+        val mixed: String?,
     )
 
     private suspend fun write(values: ContentValues): Boolean = withContext(Dispatchers.IO) {

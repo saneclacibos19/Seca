@@ -18,3 +18,12 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${libs.versions.kotlin.get()}")
     implementation("org.jetbrains.kotlin:compose-compiler-gradle-plugin:${libs.versions.kotlin.get()}")
 }
+
+gradlePlugin {
+    plugins {
+        create("secaLauncherIcons") {
+            id = "seca.launcher.icons"
+            implementationClass = "com.seca.buildlogic.SecaLauncherIconsPlugin"
+        }
+    }
+}

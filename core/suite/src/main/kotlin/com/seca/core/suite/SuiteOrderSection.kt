@@ -106,7 +106,7 @@ fun SuiteOrderSection() {
 @Composable
 fun SuiteNamesSection() {
     val context = LocalContext.current
-    var plain by remember { mutableStateOf(PlainNames.enabled(context)) }
+    var plain by remember { mutableStateOf(LauncherEntry.plain(context)) }
     SecaSectionLabel(stringResource(R.string.suite_names_section))
     SecaGroupItem(index = 0, count = 1) {
         SecaSettingRow(
@@ -162,7 +162,7 @@ object SuiteOrderSync {
      * this goes by broadcast rather than by a setting one app reads out of another.
      */
     fun setPlainNames(context: Context, plain: Boolean) {
-        PlainNames.apply(context, plain)
+        LauncherEntry.apply(context, plain)
         tell(context) { putExtra(EXTRA_PLAIN_NAMES, plain) }
     }
 
@@ -198,7 +198,7 @@ object SuiteOrderSync {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     order?.let { SuiteOrder.store(context, it) }
-                    plain?.let { PlainNames.apply(context, it) }
+                    plain?.let { LauncherEntry.apply(context, it) }
                 } finally {
                     pending.finish()
                 }

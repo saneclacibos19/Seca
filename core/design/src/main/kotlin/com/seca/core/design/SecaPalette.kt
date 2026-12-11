@@ -6,9 +6,8 @@ import androidx.annotation.StringRes
  * The accent families a user can pick instead of the wallpaper colours.
  *
  * Seca follows Material You by default, so the apps match the rest of the
- * phone. A palette is the opt-in alternative, chosen in settings: it sets a
- * base hue and each app shifts it by a fixed step, so the three apps become
- * distinguishable at a glance.
+ * phone. A palette is the opt-in alternative, chosen in settings: four named
+ * ones, and as many as six the owner mixes themselves (#28).
  *
  * [label] names the palette on screen, in the phone's language.
  */

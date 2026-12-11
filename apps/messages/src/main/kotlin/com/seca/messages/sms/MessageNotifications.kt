@@ -20,6 +20,8 @@ import android.provider.Telephony.Sms
 import android.util.Log
 import com.seca.core.contacts.NumberNote
 import com.seca.core.contacts.PhoneNumbers
+import com.seca.core.contacts.SharedProfilesClient
+import com.seca.core.design.SecaAvatarShape
 import com.seca.core.design.notification.NotificationAvatars
 import com.seca.messages.LinkConversations
 import com.seca.messages.MainActivity
@@ -66,7 +68,7 @@ internal object MessageNotifications {
     /** A message is identified to the second: the same one notified twice replaces itself. */
     private const val MILLIS_PER_SECOND = 1000L
 
-    fun notifyIncoming(context: Context, address: String, body: String) {
+    suspend fun notifyIncoming(context: Context, address: String, body: String) {
         val threadId = threadOf(context, address)
         if (isService(context, address)) {
             showServiceMessage(context, address, threadId, body)
@@ -115,7 +117,7 @@ internal object MessageNotifications {
      * One notification for one message from a service, carrying its own time, so the newest is
      * the one at the top of the shade rather than the last line of a paragraph.
      */
-    private fun showServiceMessage(context: Context, address: String, threadId: Long, body: String) {
+    private suspend fun showServiceMessage(context: Context, address: String, threadId: Long, body: String) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         ensureChannels(context, manager)
         if (!manager.areNotificationsEnabled()) return
@@ -135,7 +137,7 @@ internal object MessageNotifications {
             .setContentTitle(name)
             .setContentText(body)
             .setStyle(Notification.BigTextStyle().bigText(body))
-            .setLargeIcon(NotificationAvatars.bitmapFor(context, name, null))
+            .setLargeIcon(NotificationAvatars.bitmapFor(context, name, shape = shapeOf(context, null)))
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setWhen(now)
             .setShowWhen(true)
@@ -170,14 +172,14 @@ internal object MessageNotifications {
     private fun serviceTag(threadId: Long): String = "service-$threadId"
 
     /** A Seca Link message arrived, shown in the conversation's notification with its lock. */
-    fun notifyLink(context: Context, number: String, body: String) {
+    suspend fun notifyLink(context: Context, number: String, body: String) {
         val threadId = threadOf(context, number)
         val unread = LinkMessages(context).unread(number).takeLast(MAX_LINES).map { LinkConversations.previewOf(context, it) to it.date }
             .ifEmpty { listOf(body to System.currentTimeMillis()) }
         showConversation(context, number, threadId, unread, code = OneTimeCode.find(body), encrypted = true)
     }
 
-    private fun showConversation(
+    private suspend fun showConversation(
         context: Context,
         address: String,
         threadId: Long,
@@ -191,7 +193,7 @@ internal object MessageNotifications {
 
         val contact = contactOf(context, address)
         val name = contact?.name ?: PhoneNumbers(PhoneNumbers.detectRegion(context)).display(address)
-        val avatar = NotificationAvatars.bitmapFor(context, name, contact?.id)
+        val avatar = NotificationAvatars.bitmapFor(context, name, contact?.id, shape = shapeOf(context, contact?.lookupKey))
         // Android takes no bitmap in the long-lived shortcut a conversation notification needs, and
         // without that shortcut it draws the app's icon in place of the contact: the avatar goes by
         // content URI instead, and the bitmap only serves if the file cannot be written.
@@ -411,6 +413,15 @@ internal object MessageNotifications {
     /** One number per conversation, so a new message replaces that conversation's notification. */
     private fun codeOf(threadId: Long, address: String): Int =
         if (threadId >= 0) (threadId % Int.MAX_VALUE).toInt() else address.hashCode()
+
+    /**
+     * The shape the face of [lookupKey] is cut to: their own where one was chosen for them, else
+     * the one shape the whole suite uses. Read from Seca Contacts, so it suspends.
+     */
+    private suspend fun shapeOf(context: Context, lookupKey: String?): SecaAvatarShape =
+        SecaAvatarShape.of(
+            SharedProfilesClient(context.contentResolver).load().shapeNameFor(lookupKey.orEmpty()),
+        )
 
     private class Contact(val id: Long, val lookupKey: String, val name: String)
 

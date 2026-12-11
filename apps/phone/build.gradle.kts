@@ -1,6 +1,7 @@
 plugins {
     id("seca.android.application")
     id("seca.compose")
+    id("seca.launcher.icons")
 }
 
 android {
@@ -9,8 +10,8 @@ android {
         applicationId = "com.seca.phone"
         // Written out here, not only in the shared convention plugin: F-Droid reads the version
         // of an app from its own build file, and finds nothing in a plugin it does not run.
-        versionCode = 15
-        versionName = "0.1.0-beta15"
+        versionCode = 16
+        versionName = "0.1.0-beta16"
     }
     buildFeatures { compose = true }
 }

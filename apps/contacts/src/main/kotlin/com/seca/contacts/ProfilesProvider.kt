@@ -52,6 +52,7 @@ class ProfilesProvider : ContentProvider() {
                     SharedProfilesContract.COLUMN_AVATAR_SHAPE,
                     SharedProfilesContract.COLUMN_COLOUR_PER_PERSON,
                     SharedProfilesContract.COLUMN_CALENDAR,
+                    SharedProfilesContract.COLUMN_PALETTE_MIXED,
                 ),
             ).apply {
                 addRow(
@@ -61,6 +62,7 @@ class ProfilesProvider : ContentProvider() {
                         store.avatarShape()?.name,
                         if (store.colourPerPerson()) 1 else 0,
                         store.calendar(),
+                        store.mixed().joinToString("\n"),
                     ),
                 )
             }
@@ -95,6 +97,10 @@ class ProfilesProvider : ContentProvider() {
         }
         if (values.containsKey(SharedProfilesContract.COLUMN_COLOUR_PER_PERSON)) {
             store.setColourPerPerson(values.getAsInteger(SharedProfilesContract.COLUMN_COLOUR_PER_PERSON) == 1)
+            changed++
+        }
+        if (values.containsKey(SharedProfilesContract.COLUMN_PALETTE_MIXED)) {
+            store.setMixed(values.getAsString(SharedProfilesContract.COLUMN_PALETTE_MIXED)?.lines()?.filter { it.isNotBlank() }.orEmpty())
             changed++
         }
         if (values.containsKey(SharedProfilesContract.COLUMN_CALENDAR)) {

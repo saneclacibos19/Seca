@@ -40,7 +40,7 @@ class SecaThemeTest {
     }
 
     @Test
-    fun `every app identity gets a distinct accent within a palette`() {
+    fun `the three apps wear one accent within a palette`() {
         val primaries = mutableMapOf<SecaAppIdentity, Color>()
         composeRule.setContent {
             SecaAppIdentity.entries.forEach { identity ->
@@ -51,7 +51,8 @@ class SecaThemeTest {
             }
         }
         composeRule.waitForIdle()
-        assertEquals(SecaAppIdentity.entries.size, primaries.values.toSet().size)
+        // One colour for all three, as asked: only the icons tell the apps apart now.
+        assertEquals(1, primaries.values.toSet().size)
     }
 
     @Test
@@ -70,18 +71,18 @@ class SecaThemeTest {
     }
 
     @Test
-    fun `container roles follow the app accent rather than Material defaults`() {
-        val containers = mutableMapOf<SecaAppIdentity, Color>()
+    fun `container roles follow the palette rather than Material defaults`() {
+        val containers = mutableMapOf<SecaPalette, Color>()
         composeRule.setContent {
-            SecaAppIdentity.entries.forEach { identity ->
-                SecaTheme(identity = identity, palette = SecaPalette.Ocean, darkTheme = false) {
-                    containers[identity] = MaterialTheme.colorScheme.primaryContainer
-                    Text("container-${identity.name}")
+            SecaPalette.entries.forEach { palette ->
+                SecaTheme(identity = SecaAppIdentity.Contacts, palette = palette, darkTheme = false) {
+                    containers[palette] = MaterialTheme.colorScheme.primaryContainer
+                    Text("container-${palette.name}")
                 }
             }
         }
         composeRule.waitForIdle()
-        assertEquals(SecaAppIdentity.entries.size, containers.values.toSet().size)
+        assertEquals(SecaPalette.entries.size, containers.values.toSet().size)
     }
 
     @Test

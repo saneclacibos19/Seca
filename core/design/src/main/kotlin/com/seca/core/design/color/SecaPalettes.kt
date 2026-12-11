@@ -4,10 +4,16 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.seca.core.design.SecaAppIdentity
+import com.seca.core.design.SecaCustomPalette
 import com.seca.core.design.SecaPaletteSpec
+import com.seca.core.design.SecaSeed
 
-/** One app's accent within one palette, for one theme. */
+/** How far the second and third colours of a named palette sit from the first. */
+private const val STEP = 34f
+
+/** One colour of one scheme, with what is written on it. */
 private data class Accent(
     val primary: Color,
     val onPrimary: Color,
@@ -16,44 +22,79 @@ private data class Accent(
 )
 
 /**
- * How far each app's hue sits from its palette's base.
+ * The accents a palette gives: the first colour, and the two steps that used to be per app.
  *
- * Large enough to read as a different colour at a glance, small enough that
- * the three still look like one family.
+ * The three apps wear one accent now — the choice was "one colour for all three" — so nothing
+ * here steps the hue per [SecaAppIdentity]. The two steps stay on the palette itself, so its
+ * swatch still reads as a spectrum rather than as one flat colour.
  */
-private const val IdentityHueStep = 34f
-
-private fun hueFor(palette: SecaPaletteSpec, identity: SecaAppIdentity): Float {
-    val step = when (identity) {
-        SecaAppIdentity.Contacts -> 0f
-        SecaAppIdentity.Phone -> IdentityHueStep
-        SecaAppIdentity.Messages -> IdentityHueStep * 2f
+private fun accentSeeds(palette: SecaPaletteSpec): Triple<SecaSeed, SecaSeed, SecaSeed> {
+    val seeds = palette.seeds
+    if (seeds == null) {
+        return Triple(
+            SecaSeed(palette.baseHue, palette.chroma),
+            SecaSeed((palette.baseHue + STEP) % 360f, palette.chroma),
+            SecaSeed((palette.baseHue + STEP * 2) % 360f, palette.chroma),
+        )
     }
-    return (palette.baseHue + step) % 360f
+    return Triple(seeds.primary, seeds.secondary, seeds.tertiary)
 }
 
 // Contrast: primary against onPrimary is tightest on green hues (Foret, 128 deg,
 // near 5.0:1 against white at chroma 0.9). Re-check WCAG 4.5:1 after changing
 // any chroma, lightness or base hue.
-private fun lightAccent(palette: SecaPaletteSpec, identity: SecaAppIdentity): Accent {
-    val h = hueFor(palette, identity)
-    val s = 0.62f * palette.chroma
+private fun lightAccent(seed: SecaSeed): Accent {
+    val chosen = seed.lightness
+    // A colour the owner picked is worn as it was picked: choosing a vivid green and getting a
+    // pastel one is the thing this branch exists to prevent. The four named palettes keep the
+    // ladder their contrast was checked at.
+    if (chosen != null) {
+        val main = hsl(seed.hue, seed.chroma, chosen)
+        val container = hsl(seed.hue, seed.chroma * 0.45f, (chosen + 0.34f).coerceAtMost(0.92f))
+        return Accent(main, readableOn(main), container, readableOn(container))
+    }
+    val s = 0.62f * seed.chroma
     return Accent(
-        primary = Color.hsl(h, s, 0.32f),
+        primary = hsl(seed.hue, s, 0.32f),
         onPrimary = Color.White,
-        container = Color.hsl(h, s * 0.7f, 0.88f),
-        onContainer = Color.hsl(h, s, 0.12f),
+        container = hsl(seed.hue, s * 0.7f, 0.88f),
+        onContainer = hsl(seed.hue, s, 0.12f),
     )
 }
 
-private fun darkAccent(palette: SecaPaletteSpec, identity: SecaAppIdentity): Accent {
-    val h = hueFor(palette, identity)
-    val s = 0.55f * palette.chroma
+/**
+ * A colour from numbers that came out of storage or a slider.
+ *
+ * `Color.hsl` throws on a saturation or a lightness outside its ranges, and a palette is data
+ * that travels between apps and out of backups: a number written by an older version is not a
+ * reason for the app to close. Everything here is brought back into range instead.
+ */
+private fun hsl(hue: Float, saturation: Float, lightness: Float): Color =
+    Color.hsl(hue.mod(360f), saturation.coerceIn(0f, 1f), lightness.coerceIn(0f, 1f))
+
+/** What can be read on [background]: whichever of white and near-black contrasts more. */
+private fun readableOn(background: Color): Color {
+    val luminance = background.luminance()
+    val white = (1.05f) / (luminance + 0.05f)
+    val black = (luminance + 0.05f) / 0.05f
+    return if (white >= black) Color.White else Color(0xFF1A1C1C)
+}
+
+private fun darkAccent(seed: SecaSeed): Accent {
+    val chosen = seed.lightness
+    // The same colour, lifted enough to be seen on a dark screen: a theme is picked once and
+    // worn in both themes, and the one that cannot show it is the dark one.
+    if (chosen != null) {
+        val main = hsl(seed.hue, seed.chroma, (chosen + 0.22f).coerceIn(0.55f, 0.9f))
+        val container = hsl(seed.hue, seed.chroma * 0.6f, (chosen - 0.14f).coerceIn(0.2f, 0.4f))
+        return Accent(main, readableOn(main), container, readableOn(container))
+    }
+    val s = 0.55f * seed.chroma
     return Accent(
-        primary = Color.hsl(h, s, 0.72f),
-        onPrimary = Color.hsl(h, s, 0.14f),
-        container = Color.hsl(h, s, 0.28f),
-        onContainer = Color.hsl(h, s * 0.8f, 0.90f),
+        primary = hsl(seed.hue, s, 0.72f),
+        onPrimary = hsl(seed.hue, s, 0.14f),
+        container = hsl(seed.hue, s, 0.28f),
+        onContainer = hsl(seed.hue, s * 0.8f, 0.90f),
     )
 }
 
@@ -106,39 +147,79 @@ private val OnErrorDark = Color(0xFF690005)
 private val ErrorContainerDark = Color(0xFF93000A)
 private val OnErrorContainerDark = Color(0xFFFFDAD6)
 
+/**
+ * One of the neutral tones above, wearing the hue of a mixed palette's neutral seed.
+ *
+ * The tone itself never moves but for the background dial, and it stays inside the band the
+ * contrast was checked in, so only the hue and the amount of colour follow the choice.
+ */
+private fun neutralOf(colour: Color, palette: SecaPaletteSpec, seed: SecaSeed?): Color {
+    val custom = palette as? SecaCustomPalette ?: return colour
+    if (seed == null) return colour
+    val (_, saturation, lightness) = colour.hsl()
+    return hsl(seed.hue, saturation, lightness)
+}
+
+/** Where a colour sits on the colour wheel, in degrees. */
+fun Color.hue(): Float = hsl().first
+
+/** The hue, saturation and lightness of a colour, which Compose can build but not take apart. */
+internal fun Color.hsl(): Triple<Float, Float, Float> {
+    val r = red
+    val g = green
+    val b = blue
+    val high = maxOf(r, g, b)
+    val low = minOf(r, g, b)
+    val lightness = (high + low) / 2f
+    val delta = high - low
+    if (delta == 0f) return Triple(0f, 0f, lightness)
+    val saturation = delta / (1f - kotlin.math.abs(2f * lightness - 1f))
+    val hue = when (high) {
+        r -> 60f * (((g - b) / delta) % 6f)
+        g -> 60f * ((b - r) / delta + 2f)
+        else -> 60f * ((r - g) / delta + 4f)
+    }
+    return Triple((hue + 360f) % 360f, saturation, lightness)
+}
+
 internal fun lightSchemeFor(palette: SecaPaletteSpec, identity: SecaAppIdentity): ColorScheme {
-    val a = lightAccent(palette, identity)
+    val (primarySeed, secondarySeed, tertiarySeed) = accentSeeds(palette)
+    val a = lightAccent(primarySeed)
+    val b = lightAccent(secondarySeed)
+    val c = lightAccent(tertiarySeed)
+    fun one(colour: Color) = neutralOf(colour, palette, palette.seeds?.neutral1)
+    fun two(colour: Color) = neutralOf(colour, palette, palette.seeds?.neutral2)
     return lightColorScheme(
         primary = a.primary,
         onPrimary = a.onPrimary,
         primaryContainer = a.container,
         onPrimaryContainer = a.onContainer,
-        secondary = a.primary,
-        onSecondary = a.onPrimary,
-        secondaryContainer = a.container,
-        onSecondaryContainer = a.onContainer,
-        tertiary = a.primary,
-        onTertiary = a.onPrimary,
-        tertiaryContainer = a.container,
-        onTertiaryContainer = a.onContainer,
-        surface = SurfaceLight,
+        secondary = b.primary,
+        onSecondary = b.onPrimary,
+        secondaryContainer = b.container,
+        onSecondaryContainer = b.onContainer,
+        tertiary = c.primary,
+        onTertiary = c.onPrimary,
+        tertiaryContainer = c.container,
+        onTertiaryContainer = c.onContainer,
+        surface = one(SurfaceLight),
         onSurface = OnSurfaceLight,
-        surfaceVariant = SurfaceVariantLight,
-        onSurfaceVariant = OnSurfaceVariantLight,
-        outline = OutlineLight,
-        background = SurfaceLight,
+        surfaceVariant = two(SurfaceVariantLight),
+        onSurfaceVariant = two(OnSurfaceVariantLight),
+        outline = two(OutlineLight),
+        background = one(SurfaceLight),
         onBackground = OnSurfaceLight,
-        surfaceContainerLowest = SurfaceContainerLowestLight,
-        surfaceContainerLow = SurfaceContainerLowLight,
-        surfaceContainer = SurfaceContainerLight,
-        surfaceContainerHigh = SurfaceContainerHighLight,
-        surfaceContainerHighest = SurfaceContainerHighestLight,
-        surfaceDim = SurfaceDimLight,
-        surfaceBright = SurfaceLight,
-        outlineVariant = OutlineVariantLight,
-        inverseSurface = InverseSurfaceLight,
-        inverseOnSurface = InverseOnSurfaceLight,
-        inversePrimary = darkAccent(palette, identity).primary,
+        surfaceContainerLowest = one(SurfaceContainerLowestLight),
+        surfaceContainerLow = one(SurfaceContainerLowLight),
+        surfaceContainer = one(SurfaceContainerLight),
+        surfaceContainerHigh = one(SurfaceContainerHighLight),
+        surfaceContainerHighest = one(SurfaceContainerHighestLight),
+        surfaceDim = one(SurfaceDimLight),
+        surfaceBright = one(SurfaceLight),
+        outlineVariant = two(OutlineVariantLight),
+        inverseSurface = one(InverseSurfaceLight),
+        inverseOnSurface = one(InverseOnSurfaceLight),
+        inversePrimary = darkAccent(primarySeed).primary,
         scrim = Color.Black,
         error = ErrorLight,
         onError = OnErrorLight,
@@ -148,38 +229,43 @@ internal fun lightSchemeFor(palette: SecaPaletteSpec, identity: SecaAppIdentity)
 }
 
 internal fun darkSchemeFor(palette: SecaPaletteSpec, identity: SecaAppIdentity): ColorScheme {
-    val a = darkAccent(palette, identity)
+    val (primarySeed, secondarySeed, tertiarySeed) = accentSeeds(palette)
+    val a = darkAccent(primarySeed)
+    val b = darkAccent(secondarySeed)
+    val c = darkAccent(tertiarySeed)
+    fun one(colour: Color) = neutralOf(colour, palette, palette.seeds?.neutral1)
+    fun two(colour: Color) = neutralOf(colour, palette, palette.seeds?.neutral2)
     return darkColorScheme(
         primary = a.primary,
         onPrimary = a.onPrimary,
         primaryContainer = a.container,
         onPrimaryContainer = a.onContainer,
-        secondary = a.primary,
-        onSecondary = a.onPrimary,
-        secondaryContainer = a.container,
-        onSecondaryContainer = a.onContainer,
-        tertiary = a.primary,
-        onTertiary = a.onPrimary,
-        tertiaryContainer = a.container,
-        onTertiaryContainer = a.onContainer,
-        surface = SurfaceDark,
+        secondary = b.primary,
+        onSecondary = b.onPrimary,
+        secondaryContainer = b.container,
+        onSecondaryContainer = b.onContainer,
+        tertiary = c.primary,
+        onTertiary = c.onPrimary,
+        tertiaryContainer = c.container,
+        onTertiaryContainer = c.onContainer,
+        surface = one(SurfaceDark),
         onSurface = OnSurfaceDark,
-        surfaceVariant = SurfaceVariantDark,
-        onSurfaceVariant = OnSurfaceVariantDark,
-        outline = OutlineDark,
-        background = SurfaceDark,
+        surfaceVariant = two(SurfaceVariantDark),
+        onSurfaceVariant = two(OnSurfaceVariantDark),
+        outline = two(OutlineDark),
+        background = one(SurfaceDark),
         onBackground = OnSurfaceDark,
-        surfaceContainerLowest = SurfaceContainerLowestDark,
-        surfaceContainerLow = SurfaceContainerLowDark,
-        surfaceContainer = SurfaceContainerDark,
-        surfaceContainerHigh = SurfaceContainerHighDark,
-        surfaceContainerHighest = SurfaceContainerHighestDark,
-        surfaceDim = SurfaceDark,
-        surfaceBright = SurfaceBrightDark,
-        outlineVariant = OutlineVariantDark,
-        inverseSurface = InverseSurfaceDark,
-        inverseOnSurface = InverseOnSurfaceDark,
-        inversePrimary = lightAccent(palette, identity).primary,
+        surfaceContainerLowest = one(SurfaceContainerLowestDark),
+        surfaceContainerLow = one(SurfaceContainerLowDark),
+        surfaceContainer = one(SurfaceContainerDark),
+        surfaceContainerHigh = one(SurfaceContainerHighDark),
+        surfaceContainerHighest = one(SurfaceContainerHighestDark),
+        surfaceDim = one(SurfaceDark),
+        surfaceBright = one(SurfaceBrightDark),
+        outlineVariant = two(OutlineVariantDark),
+        inverseSurface = one(InverseSurfaceDark),
+        inverseOnSurface = one(InverseOnSurfaceDark),
+        inversePrimary = lightAccent(primarySeed).primary,
         scrim = Color.Black,
         error = ErrorDark,
         onError = OnErrorDark,

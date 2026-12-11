@@ -80,6 +80,16 @@ class ProfileStore(context: Context) {
     /** Null, the default, means the wallpaper colours. */
     fun palette(): SecaPaletteSpec? = secaPaletteOf(prefs.getString(KEY_PALETTE, null))
 
+    /** The palettes the owner mixed, as they are written down, in the order the row shows them. */
+    fun mixed(): List<String> = prefs.getString(KEY_MIXED, null)?.lines()?.filter { it.isNotBlank() }.orEmpty()
+
+    fun setMixed(mixed: List<String>) {
+        prefs.edit {
+            if (mixed.isEmpty()) remove(KEY_MIXED) else putString(KEY_MIXED, mixed.joinToString("\n"))
+        }
+        announceChange()
+    }
+
     fun setPalette(palette: SecaPaletteSpec?) {
         prefs.edit {
             if (palette == null) remove(KEY_PALETTE) else putString(KEY_PALETTE, palette.stored())
@@ -227,6 +237,7 @@ class ProfileStore(context: Context) {
     private const val KEY_SHAPES = "avatar_shapes"
     private const val KEY_FAVORITE_ORDER = "favorite_order"
     private const val KEY_PALETTE = "palette"
+    private const val KEY_MIXED = "palette_mixed"
         private const val KEY_BLACK = "black_theme"
         private const val KEY_MY_CARD = "show_my_card"
     }

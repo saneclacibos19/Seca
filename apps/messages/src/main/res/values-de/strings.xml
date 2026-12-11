@@ -356,7 +356,7 @@
     <string name="sending">Wird gesendet …</string>
     <string name="sent_at">Gesendet · %1$s</string>
     <string name="settings">Einstellungen</string>
-    <string name="show_code_hint">Zeige %1$s diesen Code oder scanne den von %1$s: Deine Nachrichten werden verschlüsselt, ohne auf eine SMS zu warten.</string>
+    <string name="show_code_hint">Zeige %1$s diesen Code oder scanne deinen Gegenüber: Deine Nachrichten werden verschlüsselt, ohne auf eine SMS zu warten.</string>
     <plurals name="sms_added">
         <item quantity="one">%d SMS hinzugefügt</item>
         <item quantity="other">%d SMS hinzugefügt</item>

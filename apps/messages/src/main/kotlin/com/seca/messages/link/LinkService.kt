@@ -213,7 +213,7 @@ class LinkService : Service() {
         }
     }
 
-    private fun received(link: SecaLink, messages: LinkMessages, message: LinkMessage) {
+    private suspend fun received(link: SecaLink, messages: LinkMessages, message: LinkMessage) {
         if (!messages.add(message)) return
         LinkTyping.stopped(message.number)
         // The conversation already on screen shows it; a notification would only repeat it.

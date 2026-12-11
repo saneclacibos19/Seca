@@ -33,7 +33,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.seca.core.design.SecaAvatarShape
 import com.seca.core.design.SecaPaletteSpec
+import com.seca.core.design.SecaCustomPalette
+import com.seca.core.design.dynamicLauncherHue
+import com.seca.core.design.launcherHue
 import com.seca.core.design.secaPaletteOf
+import com.seca.core.suite.LauncherEntry
 import com.seca.core.design.stored
 
 /** The app's screens; the last entry of the back stack is the one shown. */
@@ -86,6 +90,10 @@ data class PhoneUi(
 ) {
     /** The palette picked in Seca Contacts; null follows the wallpaper. */
     val palette: SecaPaletteSpec? get() = secaPaletteOf(profiles.palette)
+
+    /** The palettes the owner mixed, as the settings row shows them (#28). */
+    val mixed: List<SecaCustomPalette>
+        get() = profiles.mixed.mapNotNull { secaPaletteOf(it) as? SecaCustomPalette }
 
     /** Whether the dark theme goes down to black, as picked anywhere in the suite. */
     val black: Boolean get() = profiles.black
@@ -206,7 +214,43 @@ class PhoneViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Sets the palette of every Seca app; null follows the wallpaper. */
     fun setPalette(palette: SecaPaletteSpec?) {
-        viewModelScope.launch { sharedProfiles.setPalette(palette?.stored()) }
+        viewModelScope.launch {
+            sharedProfiles.setPalette(palette?.stored())
+            wearLauncherHue(palette)
+        }
+    }
+
+    /** Keeps a palette the owner mixed, where [index] says which it replaces, and picks it. */
+    fun saveMixed(palette: SecaCustomPalette, index: Int?) {
+        viewModelScope.launch {
+            val list = ui.value.mixed.map { it.stored() }.toMutableList()
+            if (index != null && index in list.indices) {
+                list[index] = palette.stored()
+            } else if (list.size < MOST_MIXED) {
+                list += palette.stored()
+            }
+            sharedProfiles.setMixed(list)
+            sharedProfiles.setPalette(palette.stored())
+            wearLauncherHue(palette)
+        }
+    }
+
+    /** The launcher icon wears the palette too: whichever app changes it changes its own. */
+    private fun wearLauncherHue(palette: SecaPaletteSpec?) {
+        LauncherEntry.applyHue(getApplication(), palette?.launcherHue() ?: dynamicLauncherHue(getApplication()))
+    }
+
+    /** Takes a palette the owner mixed out of the row; the wallpaper's colours if it was on show. */
+    fun deleteMixed(palette: SecaCustomPalette) {
+        viewModelScope.launch {
+            // Compared as palettes and not as text: a theme saved by an older version reads back
+            // in a newer form, and its own new text never equals the older text it is stored as.
+            sharedProfiles.setMixed(ui.value.profiles.mixed.filterNot { secaPaletteOf(it) == palette })
+            if (secaPaletteOf(ui.value.profiles.palette) == palette) {
+                sharedProfiles.setPalette(null)
+                wearLauncherHue(null)
+            }
+        }
     }
 
     /** Takes the dark theme down to black, in all three apps; Seca Contacts keeps the choice. */
@@ -305,6 +349,8 @@ class PhoneViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun loadProfiles() {
         val profiles = sharedProfiles.load()
         colours.remember(profiles)
+        // The launcher icon wears the palette too, on every app's own start.
+        wearLauncherHue(secaPaletteOf(profiles.palette))
         _ui.update { regrouped(it.copy(profiles = profiles)) }
     }
 
@@ -327,3 +373,6 @@ class PhoneViewModel(application: Application) : AndroidViewModel(application) {
         return ui.copy(groups = groups)
     }
 }
+
+/** As many palettes of the owner's own as the settings row holds. */
+private const val MOST_MIXED = 6

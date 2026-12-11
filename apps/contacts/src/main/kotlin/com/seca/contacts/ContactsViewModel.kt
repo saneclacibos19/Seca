@@ -48,7 +48,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.seca.core.design.SecaCustomPalette
 import com.seca.core.design.SecaPaletteSpec
+import com.seca.core.design.launcherHue
+import com.seca.core.design.secaPaletteOf
+import com.seca.core.design.dynamicLauncherHue
+import com.seca.core.suite.LauncherEntry
 import com.seca.core.design.secaPaletteOf
 import com.seca.core.design.stored
 
@@ -88,6 +93,8 @@ data class ContactsUi(
     val query: String = "",
     /** Null, the default, follows the wallpaper colours (Material You). */
     val palette: SecaPaletteSpec? = null,
+    /** The palettes the owner mixed, as the settings row shows them (#28). */
+    val mixed: List<SecaCustomPalette> = emptyList(),
     /** Whether the dark theme goes down to black, for OLED screens. */
     val black: Boolean = false,
     /** The calendar dates are written in, shared with the other two apps (#83). */
@@ -165,6 +172,7 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         ContactsUi(
             numbers = numbers,
             palette = store.palette(),
+            mixed = store.mixed().mapNotNull { secaPaletteOf(it) as? SecaCustomPalette },
             black = store.black(),
             calendar = SecaCalendar.named(store.calendar()),
         ),
@@ -268,6 +276,25 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
     /** Null goes back to the wallpaper colours. */
     fun setPalette(palette: SecaPaletteSpec?) {
         store.setPalette(palette)
+        refreshPreferences()
+    }
+
+    /** Keeps a palette the owner mixed, where [index] says which it replaces, and picks it. */
+    fun saveMixed(palette: SecaCustomPalette, index: Int?) {
+        val list = store.mixed().toMutableList()
+        val stored = palette.stored()
+        if (index != null && index in list.indices) list[index] = stored else if (list.size < MOST_MIXED) list += stored
+        store.setMixed(list)
+        store.setPalette(palette)
+        refreshPreferences()
+    }
+
+    fun deleteMixed(palette: SecaCustomPalette) {
+        // Compared as palettes and not as text: a theme saved by an older version reads back in
+        // a newer form, and its own new text never equals the older text it is stored as.
+        store.setMixed(store.mixed().filterNot { secaPaletteOf(it) == palette })
+        // Removing what was on show leaves the wallpaper's colours rather than one nobody picked.
+        if (store.palette() == palette) store.setPalette(null)
         refreshPreferences()
     }
 
@@ -692,12 +719,18 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun refreshPreferences() {
+        // The launcher icon wears the palette too, so it is set where the palette is known.
+        LauncherEntry.applyHue(
+            getApplication(),
+            store.palette()?.launcherHue() ?: dynamicLauncherHue(getApplication()),
+        )
         _ui.update {
             it.copy(
                 profiles = store.profiles(),
                 currentProfileId = store.currentProfileId(),
                 assignments = store.assignments(),
                 palette = store.palette(),
+            mixed = store.mixed().mapNotNull { secaPaletteOf(it) as? SecaCustomPalette },
                 black = store.black(),
                 showMyCard = store.showMyCard(),
                 favoriteOrder = store.favoriteOrder(),
@@ -709,3 +742,6 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 }
+
+/** As many palettes of the owner's own as the settings row holds. */
+private const val MOST_MIXED = 6

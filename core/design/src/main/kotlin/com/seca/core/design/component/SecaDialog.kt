@@ -65,12 +65,25 @@ fun SecaDialog(
     dismissLabel: String? = null,
     /** True when confirming cannot be undone: the button turns to the error colours. */
     destructive: Boolean = false,
+    /**
+     * Wider than the platform's alert dialog, for the ones carrying a row of controls: a
+     * "Saturation" that wraps onto two lines is a label nobody can read at a glance.
+     */
+    wide: Boolean = false,
     /** Whatever the dialog is really about, between the words and the buttons. */
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    BasicAlertDialog(onDismissRequest = onDismiss, modifier = modifier) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainerHigh) {
+    BasicAlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = modifier,
+        properties = DialogProperties(usePlatformDefaultWidth = !wide),
+    ) {
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = colors.surfaceContainerHigh,
+            modifier = if (wide) Modifier.fillMaxWidth().padding(horizontal = 16.dp) else Modifier,
+        ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(24.dp),

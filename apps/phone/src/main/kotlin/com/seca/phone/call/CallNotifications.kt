@@ -15,6 +15,7 @@ import android.provider.ContactsContract
 import android.provider.ContactsContract.PhoneLookup
 import android.telecom.Call
 import com.seca.core.contacts.PhoneNumbers
+import com.seca.core.contacts.SharedProfilesClient
 import com.seca.core.design.SecaAvatarShape
 import com.seca.core.design.notification.NotificationAvatars
 import com.seca.phone.CarrierNames
@@ -162,8 +163,12 @@ internal object CallNotifications {
         return builder.build()
     }
 
-    /** Missed calls, as Android asks the phone app to show them; "Call back" and "Message" when one number called. */
-    fun showMissed(context: Context, count: Int, number: String?, callBack: PendingIntent?, clear: PendingIntent?) {
+    /**
+     * Missed calls, as Android asks the phone app to show them; "Call back" and "Message" when
+     * one number called. Suspending because the face's shape is read from Seca Contacts, and the
+     * caller already runs off the main thread.
+     */
+    suspend fun showMissed(context: Context, count: Int, number: String?, callBack: PendingIntent?, clear: PendingIntent?) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         ensureChannels(context, manager)
         val known = number?.takeIf { it.isNotBlank() }
@@ -182,7 +187,11 @@ internal object CallNotifications {
             .setAutoCancel(true)
             .setShowWhen(true)
         clear?.let(builder::setDeleteIntent)
-        if (who != null) builder.setLargeIcon(NotificationAvatars.iconFor(context, who, contact?.id))
+        if (who != null) {
+            builder.setLargeIcon(
+                NotificationAvatars.iconFor(context, who, contact?.id, shape = shapeOf(context, contact?.lookupKey)),
+            )
+        }
         if (known != null) {
             builder
                 .addAction(Notification.Action.Builder(null, context.getString(R.string.call_back), callBack ?: dialIntent(context, known)).build())
@@ -275,17 +284,24 @@ internal object CallNotifications {
         PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private class Contact(val id: Long, val name: String)
+    private class Contact(val id: Long, val lookupKey: String, val name: String)
 
     private fun lookUp(context: Context, number: String): Contact? = runCatching {
         context.contentResolver.query(
             Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)),
-            arrayOf(PhoneLookup._ID, PhoneLookup.DISPLAY_NAME),
+            arrayOf(PhoneLookup._ID, PhoneLookup.LOOKUP_KEY, PhoneLookup.DISPLAY_NAME),
             null,
             null,
             null,
-        )?.use { if (it.moveToFirst()) Contact(it.getLong(0), it.getString(1).orEmpty()) else null }
+        )?.use { if (it.moveToFirst()) Contact(it.getLong(0), it.getString(1).orEmpty(), it.getString(2).orEmpty()) else null }
     }.getOrNull()?.takeIf { it.name.isNotBlank() }
+
+    /**
+     * The shape the face of [lookupKey] is cut to: their own where one was chosen for them, else
+     * the one shape the whole suite uses. Read from Seca Contacts, so it suspends.
+     */
+    private suspend fun shapeOf(context: Context, lookupKey: String?): SecaAvatarShape =
+        SecaAvatarShape.of(SharedProfilesClient(context.contentResolver).load().shapeNameFor(lookupKey.orEmpty()))
 
     /**
      * Creates the channels, or renames them: for a channel that already exists Android keeps the

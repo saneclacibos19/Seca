@@ -9,9 +9,23 @@ import org.junit.Test
  *
  * This text goes between the three apps and into backups, so it has to be read back as what
  * was written — including by a version that knew only the four named palettes, which is why a
- * name still reads as a name.
+ * name still reads as a name, and by one that knew only one hue, which is why `mix:` is read.
  */
 class SecaPaletteSpecTest {
+
+    private val mixed = SecaCustomPalette(
+        seeds = SecaSeeds(
+            primary = SecaSeed(214f, 0.9f, 0.45f),
+            secondary = SecaSeed(128f, 0.8f, 0.6f),
+            tertiary = SecaSeed(322f, 0.7f, 0.5f),
+            neutral1 = SecaSeed(200f, 0.12f, 0.5f),
+            neutral2 = SecaSeed(160f, 0.24f, 0.5f),
+        ),
+        iconHue = 47f,
+        accentChroma = 1.2f,
+        backgroundChroma = 0.6f,
+        backgroundBrightness = 1.25f,
+    )
 
     @Test
     fun `a named palette is written as its name`() {
@@ -20,13 +34,36 @@ class SecaPaletteSpecTest {
     }
 
     @Test
-    fun `a mixed palette comes back as the same hue and the same amount of colour`() {
-        val mixed = SecaCustomPalette(baseHue = 214f, chroma = 0.8f)
+    fun `a mixed palette comes back as the same five colours, icon and dials`() {
+        assertEquals(mixed, secaPaletteOf(mixed.stored()))
+    }
 
-        val read = secaPaletteOf(mixed.stored())
+    @Test
+    fun `an icon hue left alone follows the first colour`() {
+        val read = secaPaletteOf(mixed.copy(iconHue = null).stored()) as SecaCustomPalette
 
-        assertEquals(214f, read?.baseHue)
-        assertEquals(0.8f, read?.chroma)
+        assertNull(read.iconHue)
+        assertEquals(214f, read.launcherHue())
+    }
+
+    @Test
+    fun `a palette mixed before there were five colours is still read`() {
+        val read = secaPaletteOf("mix:214:0.8") as SecaCustomPalette
+
+        assertEquals(214f, read.baseHue)
+        assertEquals(0.8f, read.chroma)
+        assertEquals(0.8f, read.seeds.secondary.chroma)
+    }
+
+    @Test
+    fun `a theme written before colours had a lightness of their own still reads`() {
+        val legacy = "mix2;-;1.0;1.0;1.0;214.0:0.9:0.06;128.0:0.8:0.0;322.0:0.7:0.0;200.0:0.12:0.0;160.0:0.24:0.0"
+
+        val read = secaPaletteOf(legacy) as SecaCustomPalette
+
+        // What that number used to mean was a nudge of the ladder, so a nudge is what it becomes.
+        assertEquals(0.56f, read.seeds.primary.lightness)
+        assertEquals(0.5f, read.seeds.secondary.lightness)
     }
 
     @Test
@@ -42,6 +79,7 @@ class SecaPaletteSpecTest {
         assertNull(secaPaletteOf("Sunrise"))
         assertNull(secaPaletteOf("mix:214"))
         assertNull(secaPaletteOf("mix:blue:0.8"))
+        assertNull(secaPaletteOf("mix2;truncated"))
     }
 
     @Test
@@ -50,5 +88,12 @@ class SecaPaletteSpecTest {
 
         assertEquals(HUE_MAX, read?.baseHue)
         assertEquals(1f, read?.chroma)
+    }
+
+    @Test
+    fun `a dial past its end is brought back in`() {
+        val stored = mixed.copy(backgroundBrightness = 9f).stored()
+
+        assertEquals(BRIGHTNESS_MAX, (secaPaletteOf(stored) as SecaCustomPalette).backgroundBrightness)
     }
 }

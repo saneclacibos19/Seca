@@ -12,8 +12,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import com.seca.core.design.color.darkSchemeFor
+import com.seca.core.design.color.hue
 import com.seca.core.design.color.lightSchemeFor
 import com.seca.core.design.color.pureBlack
+import android.content.Context
 
 /**
  * The single entry point for Seca visuals.
@@ -80,3 +82,10 @@ fun SecaTheme(
  * of a screen that is meant to be unlit.
  */
 val LocalBlackTheme = staticCompositionLocalOf { false }
+
+/**
+ * The hue the wallpaper's primary takes, in degrees: what the launcher icon wears when the
+ * colours are the wallpaper's own. Read in the light theme, because the icon is one picture
+ * rather than a pair.
+ */
+fun dynamicLauncherHue(context: Context): Float = dynamicLightColorScheme(context).primary.hue()
