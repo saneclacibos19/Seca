@@ -86,7 +86,15 @@ jobs:
           title="Seca ${tag#v}"
           # A release is a page people read before they install anything; without notes it is a
           # list of three files. The file is per tag so an older release keeps its own words.
-          if [ -f "$notes" ]; then
+          #
+          # The same version is sometimes cut again — a fix that belongs in it, a broken build.
+          # Then the files are replaced rather than the job failing on an existing release.
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" out/*.apk --clobber
+            if [ -f "$notes" ]; then
+              gh release edit "$tag" --title "$title" --notes-file "$notes"
+            fi
+          elif [ -f "$notes" ]; then
             gh release create "$tag" out/*.apk --title "$title" --notes-file "$notes"
           else
             gh release create "$tag" out/*.apk --title "$title" --generate-notes
