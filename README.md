@@ -1,4 +1,4 @@
-# Seca
+# Seca — Experimental Fork
 
 ```text
      .------.
@@ -15,10 +15,10 @@
 
 <div align="center">
 
-[![Release](https://img.shields.io/github/v/release/arditore/Seca?label=release&color=2b4c6f)](https://github.com/arditore/Seca/releases/latest)
-[![F-Droid](https://img.shields.io/f-droid/v/com.seca.contacts?label=f-droid&color=4a90a4)](https://f-droid.org/packages/com.seca.contacts/)
+[![Release](https://img.shields.io/github/v/release/saneclacibos19/Seca?label=release&color=2b4c6f)](https://github.com/saneclacibos19/Seca/releases/latest)
+[![Upstream F-Droid](https://img.shields.io/f-droid/v/com.seca.contacts?label=upstream%20F-Droid&color=4a90a4)](https://f-droid.org/packages/com.seca.contacts/)
 [![Android](https://img.shields.io/badge/android-12%2B-3f7f6f)](#-which-phone)
-[![Builds](https://img.shields.io/badge/builds-reproducible-3f7f6f)](#-reproducible-builds)
+[![Status](https://img.shields.io/badge/status-experimental-orange)](#experimental-fork)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-4a90a4)](LICENSE)
 [![Google](https://img.shields.io/badge/google-none-5a6b7c)](#-what-stays-on-the-phone)
 
@@ -26,13 +26,47 @@
 
 ---
 
-Seca is an address book, a dialer and a messaging app for Android, written to be
-used together: one Material 3 Expressive design, one set of coloured profiles,
-one backup. They need no account, no server of mine, and nothing from Google.
+## Experimental fork
 
-Seca Contacts and Seca Phone do not have the `INTERNET` permission at all. Not
-"we promise not to": the permission is absent, so the system refuses the
-connection whatever the code asks for.
+> [!WARNING]
+> This is an unofficial experimental fork of [Seca by arditore](https://github.com/arditore/Seca), intended for testing and development. It is not an official Seca release. Stability, reliability and compatibility are not guaranteed. Bugs, crashes, regressions and data loss are possible. Back up your data before installing. Do not rely on these builds as your only means of calling or messaging.
+
+This fork explores changes to the appearance, theme system and shared behaviour of Seca Contacts, Phone and Messages. Changes need further testing on real devices. Feedback and reproducible bug reports are welcome.
+
+All credit for the original project goes to its upstream author and contributors. For the official project, visit [arditore/Seca](https://github.com/arditore/Seca).
+
+## Changes in this fork
+
+The following changes are described in [v0.1.0-beta16](https://github.com/saneclacibos19/Seca/releases/tag/v0.1.0-beta16). They are experimental and have not been independently verified here.
+
+- Five-colour themes with individual colour controls and a colour picker.
+- Up to six custom themes alongside four built-in palettes, with deletion confirmation.
+- Twenty-four launcher icon colour options and theme-aware launch screens.
+- Consistent accent colours across Contacts, Phone and Messages, with secondary and tertiary colours used independently.
+- Exact selected accent colours and contrast-aware text.
+- Shared launcher icon colour updates across all three apps.
+- Consistent avatar shapes in notifications, including messages and missed calls.
+- Scrollable palette selector.
+- Fixes for theme application and removal crashes, older saved themes, missing launcher entries and a German translation placeholder.
+- String completeness and placeholder checks reported for all nine supported languages.
+
+## О форке (RU)
+
+Это неофициальный экспериментальный форк оригинального проекта [Seca](https://github.com/arditore/Seca). Он создан для тестирования изменений и дальнейших экспериментов, прежде всего с оформлением приложений.
+
+**Стабильность не гарантируется.** Возможны ошибки, вылеты, регрессии, проблемы совместимости и потеря данных. Перед установкой сделайте резервную копию. Не рекомендуется использовать тестовые сборки как единственное средство связи.
+
+Основные изменения: переработанная система тем из пяти цветов, до шести пользовательских тем, 24 варианта цвета значков, синхронизация оформления между тремя приложениями, улучшения отображения аватаров в уведомлениях, исправления ошибок тем и локализации.
+
+Изменения требуют дополнительного тестирования. Сообщения об ошибках и предложения приветствуются. APK подписаны собственным ключом форка и не могут обновлять оригинальные сборки Seca с другой подписью.
+
+[Релизы форка](https://github.com/saneclacibos19/Seca/releases) · [Оригинальный проект](https://github.com/arditore/Seca) · [Сообщить об ошибке](https://github.com/saneclacibos19/Seca/issues)
+
+## About Seca
+
+Seca is an address book, a dialer and a messaging app for Android, designed to work together with Material 3 Expressive styling, shared coloured profiles and a suite backup. The original project is designed without accounts, a developer-operated server or Google dependencies.
+
+The following feature descriptions and screenshots are inherited from upstream and may not fully reflect the current experimental builds. Privacy and security properties have not been independently audited for this fork.
 
 ## 📱 The three apps
 
@@ -110,38 +144,34 @@ small hours, every day or every week, keeping as many as you ask it to.
 |---|---|---|
 | <img src="docs/screenshots/contacts-home-dark.png" width="240"> | <img src="docs/screenshots/phone-home-dark.png" width="240"> | <img src="docs/screenshots/messages-conversations-dark.png" width="240"> |
 
-The look is yours to set, once, for all three apps: four palettes or one you mix
-from a hue and an amount of colour, the shape faces are cut to (a different one
-per person, one for everybody, or one for a single contact), a colour per person
-instead of per profile, the order the three apps stand in along the bottom, and
-whether the launcher says "Contacts" or "Seca Contacts".
+The appearance can be shared across all three apps. This fork expands the original palette system with five-colour themes, custom palettes and launcher icon colours. Other inherited options include avatar shapes, per-contact colours, navigation order and launcher names.
 
 There is a **Pure black** switch as well, for OLED screens: in the dark theme the
 backgrounds drop to black, with four steps just out of it so a card still reads
 as depth, while accents, text and outlines keep the contrast the palette set.
 
-## 🔒 What stays on the phone
+## 🔒 Privacy design inherited from upstream
 
 > *An address book is not a social network with a worse interface.*
 
 - **No analytics, no crash reporting, no trackers.** None. There is nowhere for
   them to send anything to.
 - **Seca Contacts and Seca Phone have no `INTERNET` permission.** This is
-  checked by the system, not by me.
+  enforced by the system.
 - **No Google anything.** Each app checks at build time that no
   `com.google.android.gms`, `com.google.firebase` or `com.google.android.play`
   artifact reaches its runtime: the `verifyReleaseNoProprietaryDependencies`
   task is wired into `check` and fails the build otherwise.
-- **Contacts live in Android's own contacts store**, not in a database of mine,
+- **Contacts live in Android's own contacts store**, not in a private app database,
   so nothing is locked in and nothing is duplicated.
 - **Seca Contacts' profiles can only be read by apps signed with the same key.**
 - **Seca Messages uses the Internet only for Seca Link**, and only once Seca
   Link has been turned on. Off, it does not use the network at all.
 
-## 🔗 Seca Link
+## 🔗 Seca Link (upstream design)
 
 End-to-end encrypted messaging between Seca phones, with no account and no
-server of mine.
+developer-operated server.
 
 - The encryption is Signal's: [libsignal](https://github.com/signalapp/libsignal),
   with the post-quantum PQXDH key agreement.
@@ -169,52 +199,35 @@ server of mine.
 English, French, Spanish, Polish, German, Turkish, Russian, Simplified Chinese
 and Persian, following the phone's own language, or the per-app language
 Android 13 offers.
-Nothing ships half translated: a language is listed in the build only once its
-strings are complete, in the apps and in every module they share.
+Upstream aims to ship complete translations. Translation quality in the experimental fork still needs testing.
 
 Translations are welcome. The strings are in each app's
 `src/main/res/values-<language>/strings.xml`.
 
-## 📦 Reproducible builds
-
-F-Droid does not take my word for it. Their servers rebuild each app from this
-source and compare the result, byte for byte, with the file I published. When it
-matches, what they distribute is **my own APK, signed with my key**. The app you
-install from F-Droid is the one I built, and anyone can check that claim rather
-than believe it.
-
-That property is maintained deliberately: the release build is done on Linux,
-and signing preserves the archive's alignment so that not one byte moves.
-
-APKs, from here or from F-Droid, are signed with this certificate:
-
-```text
-2F:DE:A7:B4:6B:EF:FE:16:45:9B:B4:DC:DD:34:DB:5E:0C:B9:12:27:4A:5E:B6:28:E4:B0:D8:A5:96:21:17:90
-```
-
 ## 📲 Install
 
-Seca is **in beta**.
+Download experimental APKs from the [fork's GitHub releases](https://github.com/saneclacibos19/Seca/releases/latest).
 
-| | Seca Contacts | Seca Phone | Seca Messages |
-|---|---|---|---|
-| F-Droid | [published](https://f-droid.org/packages/com.seca.contacts/) | [published](https://f-droid.org/packages/com.seca.phone/) | [published](https://f-droid.org/packages/com.seca.messages/) |
-| GitHub | [latest release](https://github.com/arditore/Seca/releases/latest) | [latest release](https://github.com/arditore/Seca/releases/latest) | [latest release](https://github.com/arditore/Seca/releases/latest) |
-| Obtainium | `seca-contacts` | `seca-phone` | `seca-messages` |
+| App | APK filename prefix / Obtainium filter | Official upstream F-Droid |
+|---|---|---|
+| Seca Contacts | `seca-contacts` | [F-Droid](https://f-droid.org/packages/com.seca.contacts/) |
+| Seca Phone | `seca-phone` | [F-Droid](https://f-droid.org/packages/com.seca.phone/) |
+| Seca Messages | `seca-messages` | [F-Droid](https://f-droid.org/packages/com.seca.messages/) |
 
-F-Droid rebuilds each tag itself, so its copy trails the release here by a few
-days. How that works is in [docs/fdroid.md](docs/fdroid.md).
+> [!IMPORTANT]
+> The fork's APKs are signed with its own signing key. They cannot update installations signed by upstream Seca, F-Droid or a debug key. Switching between differently signed builds may require uninstalling the existing apps. Back up your data first. Use all three apps from the same signing source for shared features.
 
-**Obtainium** takes all three from this one repository. Add
-`https://github.com/arditore/Seca` three times and set **APK selection → Filter
-links by regex** to the string above for each, so it picks the right file out of
-the release. Worked out and tested by `ralphocdol` in
-[issue #56](https://github.com/arditore/Seca/issues/56), which also carries
-ready-made badges that fill the filter in for you.
+The F-Droid links above point to upstream Seca, not this fork. Reproducibility of this fork's builds has not been independently established.
 
-After installing, choose Seca Phone as the Phone app and Seca Messages as the
-SMS app, in Android's default-apps settings. The three install in any order and
-work on their own; together they share profiles, the palette and the backup.
+For Obtainium, add `https://github.com/saneclacibos19/Seca` separately for each app and use the corresponding filename prefix above under **APK selection → Filter links by regex**.
+
+After installing, choose Seca Phone as the Phone app and Seca Messages as the SMS app in Android's default-apps settings if you wish to test them.
+
+## Testing and feedback
+
+Please test theme creation, editing and removal, migration of older themes, icon synchronisation, light and dark modes, notification avatars, translations and ordinary calling and messaging behaviour. Backup and restore should also be checked using non-critical data.
+
+Report fork-specific problems in the [fork's issue tracker](https://github.com/saneclacibos19/Seca/issues). Include the release version, device model, Android version, affected app, reproduction steps and expected versus actual behaviour. Remove personal information from screenshots and logs.
 
 ## 📶 Which phone?
 
@@ -236,13 +249,12 @@ explains them brand by brand.
 
 ## 🚫 What Seca does not do
 
-- **No RCS.** Google keeps its RCS API to a closed list of apps. This is not a
-  decision of mine, and I cannot work around it.
+- **No RCS.** Google keeps its RCS API to a closed list of apps. This is a limitation of the upstream implementation.
 - **No Wi-Fi calling as such.** VoWiFi belongs to the system's IMS stack and
   works whatever the dialer; Seca Phone shows its state.
 - **No group conversations over MMS, yet.** A group text arrives and is readable,
   but the thread is named after whoever wrote last and a reply goes to them
-  rather than to everyone. Being fixed:
+  rather than to everyone. Upstream tracking:
   [issue #48](https://github.com/arditore/Seca/issues/48).
 - **No profiles backed by address books, yet.** Profiles are assigned by hand;
   deriving them from the DAVx⁵ account a contact syncs from is
@@ -274,20 +286,9 @@ SECA_SCREENSHOTS=build/captures SECA_SCREENSHOTS_LANGUAGE=en-rUS \
 `es-rES`, `tr-rTR`) and draws every screen in that language, words and dates alike. Each
 listing's images are generated this way, one language at a time.
 
-## 🦈 Not for sale
+## Upstream and credits
 
-A company offered **80,000 USD** to put analytics into Seca: to collect as much
-as possible about every user, route it through their infrastructure, and sell it
-from there. It was declined on the spot.
-
-Offers like that are declined and written down in public, with the amount, in
-[issue #81](https://github.com/arditore/Seca/issues/81) — the amount is the
-useful part, because it says what a contact list and a call history are worth to
-somebody.
-
-The licence is the thing that enforces this rather than the promise. Anyone who
-ships a changed Seca has to publish what they changed, so a closed build of this
-app with data collection in it is a copyright infringement, not a competitor.
+This repository is a fork of [arditore/Seca](https://github.com/arditore/Seca). The original design, applications, documentation and inherited features are credited to the upstream author and contributors. This fork is maintained separately and is not endorsed by upstream unless explicitly stated by its maintainers.
 
 ## 📜 License
 
@@ -297,22 +298,3 @@ Seca Messages is [AGPL-3.0-or-later](apps/messages/LICENSE). It links libsignal,
 which Signal publishes under the AGPL, and the AGPL asks the whole work to be
 offered under its own terms. Seca Contacts, Seca Phone and every shared module
 stay GPL-3.0-or-later.
-
-**The code is free; the name is not.** Fork it, change it, ship it — under your
-own name and icon. "Seca" and the app icons are reserved, which is how a fork
-stays tellable apart from this one: [TRADEMARK.md](TRADEMARK.md).
-
-Contributions are welcome and the terms are in
-[CONTRIBUTING.md](CONTRIBUTING.md), including why it asks for the right to
-relicense: so there is one person able to act against a company that takes this
-code and closes it. See [NOTICE](NOTICE) for who holds what.
-
----
-
-```text
-     .------.
-    | .----. |   Your contacts stay on your phone.
-    | |    | |   Your calls ask nobody.
-    | '----' |   Your messages are yours.
-     '------'
-```
